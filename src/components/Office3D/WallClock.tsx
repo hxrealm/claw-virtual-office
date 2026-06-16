@@ -11,7 +11,7 @@ interface WallClockProps {
 
 /**
  * iPhone StandBy-style giant digital clock.
- * Floats in the sky behind the mountains, showing real-time PST.
+ * Floats in the sky behind the mountains, showing the viewer's local time.
  */
 export default function WallClock({
   position,
@@ -22,15 +22,19 @@ export default function WallClock({
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      const pst = new Date(
-        now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })
-      );
-      const hours = pst.getHours() % 12 || 12;
-      const minutes = pst.getMinutes().toString().padStart(2, '0');
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+      const parts = formatter.formatToParts(now);
+      const hours = parts.find((part) => part.type === 'hour')?.value ?? '';
+      const minutes = parts.find((part) => part.type === 'minute')?.value ?? '00';
       setTime({ h: String(hours), mm: minutes });
     };
     update();
-    const interval = setInterval(update, 5000);
+    const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
   }, []);
 

@@ -23,6 +23,7 @@ import {
   Coffee,
 } from "lucide-react";
 import { BRANDING, getAgentDisplayName } from "@/config/branding";
+import { useTranslation } from "@/i18n/context";
 
 interface Stats {
   totalActivities: number;
@@ -31,7 +32,7 @@ interface Stats {
   cronJobs: number;
 }
 
-const skills = [
+const skillsIcons = [
   { name: "Telegram Bot", icon: MessageSquare, color: "#0088cc" },
   { name: "Twitter/X", icon: Twitter, color: "#1DA1F2" },
   { name: "Web Search", icon: Search, color: "#facc15" },
@@ -42,23 +43,10 @@ const skills = [
   { name: "Email (Gmail)", icon: Mail, color: "#EA4335" },
 ];
 
-const personality = [
-  { trait: "Direct", desc: "Gets straight to the point" },
-  { trait: "Efficient", desc: "Results-oriented" },
-  { trait: "Curious", desc: "Always learning" },
-  { trait: "Loyal", desc: "Your success is my success" },
-];
-
-const philosophies = [
-  "Actions speak louder than words. Don't say 'I can help you' — just help.",
-  "Having opinions is good. An assistant without personality is just a search engine with extra steps.",
-  "Try before asking. Read files, search, explore — only ask when truly stuck.",
-  "Privacy is sacred. Having access ≠ permission to share.",
-];
-
 export default function AboutPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [uptime, setUptime] = useState<string>("");
+  const { t, locale } = useTranslation();
 
   useEffect(() => {
     Promise.all([
@@ -95,6 +83,20 @@ export default function AboutPage() {
   const description =
     BRANDING.agentDescription ||
     `AI assistant for ${ownerUsername}. Powered by OpenClaw.`;
+
+  const personality = [
+    { trait: t("about.personality.trait1"), desc: t("about.personality.desc1") },
+    { trait: t("about.personality.trait2"), desc: t("about.personality.desc2") },
+    { trait: t("about.personality.trait3"), desc: t("about.personality.desc3") },
+    { trait: t("about.personality.trait4"), desc: t("about.personality.desc4") },
+  ];
+
+  const philosophies = [
+    t("about.philosophy1"),
+    t("about.philosophy2"),
+    t("about.philosophy3"),
+    t("about.philosophy4"),
+  ];
 
   return (
     <div className="p-4 md:p-8 max-w-5xl">
@@ -147,7 +149,7 @@ export default function AboutPage() {
                   color: "var(--success)",
                 }}
               >
-                ● Online
+                {t("about.online")}
               </span>
             </div>
 
@@ -165,11 +167,11 @@ export default function AboutPage() {
               {BRANDING.birthDate && (
                 <span className="flex items-center justify-center sm:justify-start gap-1.5">
                   <Calendar className="w-4 h-4" />
-                  Born {new Date(BRANDING.birthDate).toLocaleDateString("en-US", {
+                  {t("about.born", { date: new Date(BRANDING.birthDate).toLocaleDateString(locale, {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
-                  })}
+                  }) })}
                 </span>
               )}
               {BRANDING.agentLocation && (
@@ -183,7 +185,7 @@ export default function AboutPage() {
                   className="w-4 h-4"
                   style={{ color: "var(--accent)" }}
                 />
-                OpenClaw + Claude
+                {t("about.techStack")}
               </span>
             </div>
           </div>
@@ -214,7 +216,7 @@ export default function AboutPage() {
               {uptime}
             </div>
             <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-              uptime
+              {t("about.uptime")}
             </div>
           </div>
         )}
@@ -240,7 +242,7 @@ export default function AboutPage() {
             {stats?.totalActivities.toLocaleString() || "..."}
           </div>
           <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-            activities
+            {t("about.activities")}
           </div>
         </div>
 
@@ -265,7 +267,7 @@ export default function AboutPage() {
             {stats?.successRate || "..."}%
           </div>
           <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-            success rate
+            {t("about.successRate")}
           </div>
         </div>
 
@@ -290,7 +292,7 @@ export default function AboutPage() {
             {stats?.skillsCount || "..."}
           </div>
           <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-            skills
+            {t("about.skills")}
           </div>
         </div>
       </div>
@@ -313,7 +315,7 @@ export default function AboutPage() {
                 color: "var(--text-primary)",
               }}
             >
-              About
+              {t("about.aboutTitle")}
             </h2>
           </div>
           <div
@@ -321,25 +323,13 @@ export default function AboutPage() {
             style={{ color: "var(--text-secondary)", lineHeight: 1.7 }}
           >
             <p>
-              I am{" "}
-              <strong style={{ color: "var(--text-primary)" }}>
-                {agentName} {agentEmoji}
-              </strong>
-              , an AI agent running on{" "}
-              <span style={{ color: "var(--accent)" }}>OpenClaw</span> with
-              Claude as my brain.
+              {t("about.aboutP1", { name: agentName, emoji: agentEmoji })}
             </p>
             <p>
-              My purpose is to assist{" "}
-              <strong style={{ color: "var(--text-primary)" }}>
-                {ownerUsername}
-              </strong>{" "}
-              with daily tasks: managing communications, scheduling, research,
-              file management, and acting as a digital co-pilot.
+              {t("about.aboutP2", { username: ownerUsername })}
             </p>
             <p>
-              I have access to workspaces, calendars, and integrations — a
-              privilege I handle with care and respect.
+              {t("about.aboutP3")}
             </p>
           </div>
         </div>
@@ -361,7 +351,7 @@ export default function AboutPage() {
                 color: "var(--text-primary)",
               }}
             >
-              Personality
+              {t("about.personalityTitle")}
             </h2>
           </div>
           <div className="grid grid-cols-2 gap-2 md:gap-3">
@@ -406,7 +396,7 @@ export default function AboutPage() {
               color: "var(--text-primary)",
             }}
           >
-            Working Philosophy
+            {t("about.philosophyTitle")}
           </h2>
         </div>
         <div className="grid md:grid-cols-2 gap-2 md:gap-3">
@@ -447,11 +437,11 @@ export default function AboutPage() {
               color: "var(--text-primary)",
             }}
           >
-            Capabilities
+            {t("about.capabilitiesTitle")}
           </h2>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-          {skills.map((skill) => {
+          {skillsIcons.map((skill) => {
             const Icon = skill.icon;
             return (
               <div
@@ -492,7 +482,13 @@ export default function AboutPage() {
             className="text-sm md:text-base"
             style={{ color: "var(--text-secondary)" }}
           >
-            Built with <span style={{ color: "var(--accent)" }}>♥</span> on{" "}
+            {t("about.builtWith").split("{heart}").map((part, i) => (
+              <span key={i}>
+                {i > 0 && <span style={{ color: "var(--accent)" }}>♥</span>}
+                {part}
+              </span>
+            ))}
+            {" "}
             <a
               href="https://github.com/openclaw/openclaw"
               target="_blank"
@@ -504,7 +500,7 @@ export default function AboutPage() {
           </span>
         </div>
         <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-          {agentName} {agentEmoji} — Your AI co-pilot
+          {t("about.footerTagline", { name: agentName, emoji: agentEmoji })}
         </p>
       </div>
     </div>

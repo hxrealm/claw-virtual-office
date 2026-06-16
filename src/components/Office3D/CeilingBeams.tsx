@@ -9,11 +9,11 @@ export default function CeilingBeams() {
         <group key={`ceiling-strip-${z}`}>
           <mesh position={[0, 5.92, z]} receiveShadow>
             <boxGeometry args={[22.4, 0.06, 0.68]} />
-            <meshStandardMaterial color="#E6DED0" roughness={0.72} />
+            <meshStandardMaterial color="#EBE8E2" roughness={0.72} />
           </mesh>
           <mesh position={[0, 5.88, z]}>
             <boxGeometry args={[18.8, 0.02, 0.22]} />
-            <meshStandardMaterial color="#FFF6E8" emissive="#FFF3DE" emissiveIntensity={0.5} />
+            <meshStandardMaterial color="#FFFFFF" emissive="#FFFFFF" emissiveIntensity={0.8} />
           </mesh>
         </group>
       ))}
@@ -21,7 +21,7 @@ export default function CeilingBeams() {
       {[-9.8, 9.8].map((x) => (
         <mesh key={`ceiling-edge-${x}`} position={[x, 5.85, 0]} receiveShadow>
           <boxGeometry args={[0.18, 0.12, 17.4]} />
-          <meshStandardMaterial color="#D7C7B0" roughness={0.72} />
+          <meshStandardMaterial color="#D5D0C8" roughness={0.72} />
         </mesh>
       ))}
     </group>

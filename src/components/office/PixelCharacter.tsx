@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "@/i18n/context";
 
 interface PixelCharacterProps {
   agent: {
@@ -19,6 +20,12 @@ export function PixelCharacter({
   position,
   deskType = "normal",
 }: PixelCharacterProps) {
+  const { t } = useTranslation();
+  const tName = (id: string, fallback: string) => {
+    const key = `agent.name.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
   const [showBubble, setShowBubble] = useState(false);
   const [typing, setTyping] = useState(false);
 
@@ -249,7 +256,7 @@ export function PixelCharacter({
           whiteSpace: "nowrap",
         }}
       >
-        {agent.name}
+        {tName(agent.id, agent.name)}
       </div>
     </div>
   );

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useTheme } from '@/app/ThemeProvider';
+import { useTranslation } from "@/i18n/context";
 import Office3D from '@/components/Office3D/Office3D';
 
 const CANVAS_CHECK_INTERVAL_MS = 500;
@@ -19,6 +21,8 @@ export default function OfficeClient() {
   const [retryCount, setRetryCount] = useState(0);
   const [status, setStatus] = useState<'booting' | 'retrying' | 'ready' | 'failed'>('booting');
   const isMobile = useIsMobile();
+  const { t } = useTranslation();
+  const { officeTheme } = useTheme();
 
   const remountOffice = useCallback((manual = false) => {
     if (manual) {
@@ -86,27 +90,27 @@ export default function OfficeClient() {
 
   return (
     <>
-      <Office3D key={renderKey} />
+      <Office3D key={renderKey} theme={officeTheme} />
 
       {status !== 'ready' && (
         <div className={`pointer-events-none fixed inset-y-0 right-0 z-10 flex items-center justify-center ${isMobile ? 'left-0' : 'left-[68px]'}`}>
           <div className="rounded-xl border border-white/10 bg-slate-950/70 px-5 py-4 text-center text-sm text-slate-100 shadow-2xl backdrop-blur">
             {status === 'failed' ? (
               <div className="pointer-events-auto space-y-3">
-                <p>3D Office timed out after automatic retries.</p>
+                <p>{t("office.timedOut")}</p>
                 <button
                   type="button"
                   onClick={() => remountOffice(true)}
                   className="rounded-lg bg-amber-400 px-4 py-2 font-medium text-slate-950 transition hover:bg-amber-300"
                 >
-                  Reload 3D Office
+                  {t("office.reload")}
                 </button>
               </div>
             ) : (
               <p>
                 {retryCount === 0
-                  ? '3D Office is loading...'
-                  : `3D Office failed to load, retrying automatically (${retryCount}/${MAX_AUTO_RETRIES})...`}
+                  ? t("office.loading")
+                  : t("office.loadingFailed", { retryCount: String(retryCount), maxRetries: String(MAX_AUTO_RETRIES) })}
               </p>
             )}
           </div>

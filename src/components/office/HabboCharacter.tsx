@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "@/i18n/context";
 
 interface HabboCharacterProps {
   agent: {
@@ -21,6 +22,13 @@ const isoToScreen = (isoX: number, isoY: number) => {
 };
 
 export function HabboCharacter({ agent, position }: HabboCharacterProps) {
+  const { t } = useTranslation();
+  const tName = (id: string, fallback: string) => {
+    const key = `agent.name.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
+
   const [showBubble, setShowBubble] = useState(false);
   const [bobbing, setBobbing] = useState(0);
 
@@ -204,7 +212,7 @@ export function HabboCharacter({ agent, position }: HabboCharacterProps) {
           textShadow: "1px 1px 0 #000",
         }}
       >
-        {agent.name}
+        {tName(agent.id, agent.name)}
       </div>
 
       {/* Active indicator */}

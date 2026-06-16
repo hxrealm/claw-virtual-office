@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readFileSync, statSync, readdirSync, openSync, readSync, closeSync } from "fs";
 import { join } from "path";
 import { homedir } from "os";
+import { resolveAgentEmoji } from "@/components/Office3D/agentsConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -214,9 +215,17 @@ export async function GET() {
         }
       }
 
+      // Resolve emoji & color from agent config, with smart fallback
+      const emoji = agent.ui?.emoji || resolveAgentEmoji(agent.name || agent.id, undefined, agent.id);
+      const color = agent.ui?.color || "#666666";
+      const avatar = agent.ui?.avatar || null;
+
       return {
         id: agent.id,
         name: agent.name || agent.id,
+        emoji,
+        color,
+        avatar,
         model,
         currentTask: taskHint || state.currentTask,
         isActive: state.isActive,

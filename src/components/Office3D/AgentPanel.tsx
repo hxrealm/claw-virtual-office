@@ -1,7 +1,9 @@
 'use client';
 
 import { X } from 'lucide-react';
+import { useTranslation } from "@/i18n/context";
 import type { AgentConfig, AgentState } from './agentsConfig';
+import AgentAvatarIcon from './AgentAvatarIcon';
 
 interface AgentPanelProps {
   agent: AgentConfig;
@@ -16,19 +18,32 @@ function formatTokens(n?: number): string {
   return String(n);
 }
 
-function timeAgo(ts: string | number | undefined): string {
+function timeAgo(ts: string | number | undefined, t: (key: string, params?: Record<string, string | number>) => string): string {
   if (!ts) return '—';
   const ms = typeof ts === 'number' ? ts : new Date(ts).getTime();
   const diff = Date.now() - ms;
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins} min ago`;
+  if (mins < 1) return t("agent.justNow");
+  if (mins < 60) return t("agent.minAgo", { n: String(mins) });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs} hr ago`;
-  return `${Math.floor(hrs / 24)} days ago`;
+  if (hrs < 24) return t("agent.hrAgo", { n: String(hrs) });
+  return t("agent.daysAgo", { n: String(Math.floor(hrs / 24)) });
 }
 
 export default function AgentPanel({ agent, state, onClose }: AgentPanelProps) {
+  const { t } = useTranslation();
+
+  const tName = (id: string, fallback: string) => {
+    const key = `agent.name.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
+  const tRole = (id: string, fallback: string) => {
+    const key = `agent.role.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
+
   const status = state?.status ?? 'idle';
 
   const getStatusColor = () => {
@@ -64,18 +79,27 @@ export default function AgentPanel({ agent, state, onClose }: AgentPanelProps) {
     }
   };
 
-  const statusLabel = status === 'working' ? 'Working' : status === 'thinking' ? 'Thinking' : status === 'error' ? 'Error' : status === 'sleeping' ? 'Sleeping' : 'Idle';
+  const statusLabel = status === 'working' ? t("agent.working") : status === 'thinking' ? t("agent.thinking") : status === 'error' ? t("agent.error") : status === 'sleeping' ? t("agent.sleeping") : t("agent.idle");
 
   return (
-    <div className="absolute right-0 top-0 h-full w-full sm:w-96 bg-black/90 backdrop-blur-md text-white p-4 sm:p-6 shadow-2xl border-l border-white/10 overflow-y-auto z-20">
+    <div
+      className="absolute right-0 top-0 h-full w-full sm:w-96 p-4 sm:p-6 shadow-2xl border-l overflow-y-auto z-20"
+      style={{
+        backgroundColor: 'var(--office-panel-bg, rgba(0,0,0,0.9))',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        borderColor: 'var(--office-panel-border, rgba(255,255,255,0.1))',
+        color: 'var(--office-panel-text, white)',
+      }}
+    >
       {/* Header */}
       <div className="flex items-start justify-between mb-6">
         <div>
           <h2 className="text-2xl font-bold flex items-center gap-2">
-            <span className="text-4xl">{agent.emoji}</span>
-            {agent.name}
+            <AgentAvatarIcon agent={agent} size="lg" />
+            {tName(agent.id, agent.name)}
           </h2>
-          <p className="text-sm text-gray-400 mt-1">{agent.role}</p>
+          <p className="text-sm mt-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{tRole(agent.id, agent.role)}</p>
         </div>
         <button
           onClick={onClose}
@@ -99,51 +123,51 @@ export default function AgentPanel({ agent, state, onClose }: AgentPanelProps) {
       {/* Current task */}
       {state?.currentTask && (
         <div className="mb-6">
-          <h3 className="text-sm font-semibold text-gray-400 mb-2">Current Task</h3>
+          <h3 className="text-sm font-semibold mb-2" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{t("agent.currentTask")}</h3>
           <p className="text-base">{state.currentTask}</p>
         </div>
       )}
 
       {/* Stats */}
       <div className="space-y-4 mb-6">
-        <h3 className="text-sm font-semibold text-gray-400">Stats</h3>
+        <h3 className="text-sm font-semibold" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{t("agent.stats")}</h3>
         
         <div className="grid grid-cols-2 gap-4">
           <div className="bg-white/5 p-3 rounded-lg">
-            <p className="text-xs text-gray-400 mb-1">Model</p>
-            <p className="text-sm font-bold">{state?.model || 'N/A'}</p>
+            <p className="text-xs mb-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{t("agent.model")}</p>
+            <p className="text-sm font-bold">{state?.model || t("agent.notAvailable")}</p>
           </div>
 
           <div className="bg-white/5 p-3 rounded-lg">
-            <p className="text-xs text-gray-400 mb-1">Sessions</p>
+            <p className="text-xs mb-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{t("agent.sessions")}</p>
             <p className="text-lg font-bold">{state?.sessionCount ?? 0}</p>
           </div>
 
           <div className="bg-white/5 p-3 rounded-lg">
-            <p className="text-xs text-gray-400 mb-1">Total Tokens</p>
+            <p className="text-xs mb-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{t("agent.totalTokens")}</p>
             <p className="text-lg font-bold">{formatTokens(state?.totalTokens)}</p>
           </div>
 
           <div className="bg-white/5 p-3 rounded-lg">
-            <p className="text-xs text-gray-400 mb-1">Last Active</p>
-            <p className="text-sm font-bold">{timeAgo(state?.lastActivity)}</p>
+            <p className="text-xs mb-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{t("agent.lastActive")}</p>
+            <p className="text-sm font-bold">{timeAgo(state?.lastActivity, t)}</p>
           </div>
         </div>
       </div>
 
       {/* Recent Sessions */}
       <div>
-        <h3 className="text-sm font-semibold text-gray-400 mb-3">Recent Sessions</h3>
+        <h3 className="text-sm font-semibold mb-3" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{t("agent.recentSessions")}</h3>
         <div className="space-y-2">
           {state?.recentSessions && state.recentSessions.length > 0 ? (
             state.recentSessions.map((sess, i) => (
               <div key={i} className="bg-white/5 p-3 rounded-lg text-sm">
-                <p className="text-gray-400 text-xs mb-1">{timeAgo(sess.time)}</p>
+                <p className="text-xs mb-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{timeAgo(sess.time, t)}</p>
                 <p className="truncate">{sess.task}</p>
               </div>
             ))
           ) : (
-            <div className="bg-white/5 p-3 rounded-lg text-sm text-gray-500">No session history</div>
+            <div className="bg-white/5 p-3 rounded-lg text-sm" style={{ color: 'var(--office-panel-text-secondary, #6B7280)' }}>{t("agent.noSessionHistory")}</div>
           )}
         </div>
       </div>

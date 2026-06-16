@@ -6,10 +6,12 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationDropdown } from "@/components/NotificationDropdown";
 import { BRANDING } from "@/config/branding";
+import { useTranslation } from "@/i18n/context";
 
 export function TopBar() {
   const [showSearch, setShowSearch] = useState(false);
   const isMobile = useIsMobile();
+  const { t } = useTranslation();
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -121,7 +123,7 @@ export function TopBar() {
                 style={{ width: "16px", height: "16px", color: "var(--text-muted)" }}
               />
               <span style={{ fontFamily: "var(--font-body)", fontSize: "12px", color: "var(--text-muted)" }}>
-                Search... ⌘K
+                {t("topbar.search")}
               </span>
             </button>
           )}

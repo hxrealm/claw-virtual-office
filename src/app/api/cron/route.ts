@@ -4,6 +4,8 @@ import os from "os";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 
+const CLI = process.env.OPENCLAW_BIN || "openclaw";
+
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || path.join(os.homedir(), ".openclaw");
 const CRON_JOBS_PATH = path.join(OPENCLAW_DIR, "cron", "jobs.json");
 const CRON_JOBS_READ_ATTEMPTS = 4;
@@ -46,7 +48,7 @@ function runCronCommand(commandVariants: string[][]): string {
 
   for (const args of commandVariants) {
     try {
-      return execFileSync("openclaw", ["cron", ...args], {
+      return execFileSync(CLI, ["cron", ...args], {
         timeout: 10000,
         encoding: "utf-8",
         stdio: ["pipe", "pipe", "pipe"],

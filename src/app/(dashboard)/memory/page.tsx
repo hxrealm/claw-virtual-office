@@ -5,6 +5,7 @@ import { Eye, Edit3, RefreshCw, Brain } from "lucide-react";
 import { FileTree, FileNode } from "@/components/FileTree";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { MarkdownPreview } from "@/components/MarkdownPreview";
+import { useTranslation } from "@/i18n/context";
 
 type ViewMode = "edit" | "preview";
 
@@ -44,6 +45,15 @@ export default function MemoryPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const { t } = useTranslation();
+
+  const tAgentName = (workspaceId: string, fallback: string) => {
+    const agentId = workspaceId === 'workspace' ? 'main' : workspaceId.replace('workspace-', '');
+    const key = `agent.name.${agentId}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
+
   const hasUnsavedChanges = content !== originalContent;
 
   // Load workspaces
@@ -63,16 +73,16 @@ export default function MemoryPage() {
     try {
       setIsLoading(true);
       const res = await fetch(`/api/files?workspace=${encodeURIComponent(workspace)}`);
-      if (!res.ok) throw new Error("Failed to load files");
+      if (!res.ok) throw new Error(t("memory.failedToLoadTree"));
       const data = await res.json();
       setFiles(data);
     } catch (err) {
-      setError("Failed to load file tree");
+      setError(t("memory.failedToLoadTree"));
       console.error(err);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const loadFile = useCallback(async (workspace: string, path: string) => {
     try {
@@ -80,15 +90,15 @@ export default function MemoryPage() {
       const res = await fetch(
         `/api/files?workspace=${encodeURIComponent(workspace)}&path=${encodeURIComponent(path)}`
       );
-      if (!res.ok) throw new Error("Failed to load file");
+      if (!res.ok) throw new Error(t("memory.failedToLoad"));
       const data = await res.json();
       setContent(data.content);
       setOriginalContent(data.content);
     } catch (err) {
-      setError("Failed to load file");
+      setError(t("memory.failedToLoad"));
       console.error(err);
     }
-  }, []);
+  }, [t]);
 
   const saveFile = useCallback(async () => {
     if (!selectedWorkspace || !selectedPath) return;
@@ -97,14 +107,14 @@ export default function MemoryPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ workspace: selectedWorkspace, path: selectedPath, content }),
     });
-    if (!res.ok) throw new Error("Failed to save file");
+    if (!res.ok) throw new Error(t("memory.failedToSave"));
     setOriginalContent(content);
-  }, [selectedWorkspace, selectedPath, content]);
+  }, [selectedWorkspace, selectedPath, content, t]);
 
   const handleSelectFile = useCallback(
     async (path: string) => {
       if (hasUnsavedChanges) {
-        const confirmed = window.confirm("You have unsaved changes. Are you sure you want to discard them?");
+        const confirmed = window.confirm(t("memory.unsavedChanges"));
         if (!confirmed) return;
       }
       setSelectedPath(path);
@@ -115,7 +125,7 @@ export default function MemoryPage() {
 
   const handleWorkspaceSelect = (workspaceId: string) => {
     if (hasUnsavedChanges) {
-      const confirmed = window.confirm("You have unsaved changes. Are you sure you want to discard them?");
+      const confirmed = window.confirm(t("memory.unsavedChanges"));
       if (!confirmed) return;
     }
     setSelectedWorkspace(workspaceId);
@@ -152,10 +162,10 @@ export default function MemoryPage() {
             marginBottom: "4px",
           }}
         >
-          Documents
+          {t("memory.title")}
         </h1>
         <p style={{ fontFamily: "var(--font-body)", fontSize: "13px", color: "var(--text-secondary)" }}>
-          Browse and edit agent memory documents, specs, and skills
+          {t("memory.subtitle")}
         </p>
       </div>
 
@@ -189,7 +199,7 @@ export default function MemoryPage() {
               textTransform: "uppercase",
             }}
           >
-            Workspaces
+            {t("memory.workspaces")}
           </p>
 
           {workspaces.map((workspace) => {
@@ -231,7 +241,7 @@ export default function MemoryPage() {
                       textOverflow: "ellipsis",
                     }}
                   >
-                    {workspace.name}
+                    {tAgentName(workspace.id, workspace.name)}
                   </div>
                   {workspace.agentName && (
                     <div
@@ -305,7 +315,7 @@ export default function MemoryPage() {
                   {/* Refresh */}
                   <button
                     onClick={() => selectedWorkspace && loadFileTree(selectedWorkspace)}
-                    title="Refresh"
+                    title={t("memory.refresh")}
                     style={{
                       padding: "5px 7px",
                       borderRadius: "6px",
@@ -351,7 +361,7 @@ export default function MemoryPage() {
                       }}
                       >
                         <Eye size={13} />
-                        Preview
+                        {t("memory.preview")}
                       </button>
                     <button
                       onClick={() => setViewMode("edit")}
@@ -371,7 +381,7 @@ export default function MemoryPage() {
                       }}
                       >
                         <Edit3 size={13} />
-                        Edit
+                        {t("memory.edit")}
                       </button>
                   </div>
                 </div>
@@ -390,7 +400,7 @@ export default function MemoryPage() {
                 >
                   {isLoading ? (
                     <div style={{ padding: "24px", textAlign: "center", color: "var(--text-secondary)" }}>
-                      Loading...
+                      {t("common.loading")}
                     </div>
                   ) : error && files.length === 0 ? (
                     <div style={{ padding: "24px", textAlign: "center", color: "var(--negative)" }}>
@@ -437,7 +447,7 @@ export default function MemoryPage() {
                     >
                       <div style={{ textAlign: "center" }}>
                         <Brain style={{ width: "64px", height: "64px", margin: "0 auto 16px", opacity: 0.3 }} />
-                        <p style={{ fontSize: "14px" }}>Select a document to preview or edit</p>
+                        <p style={{ fontSize: "14px" }}>{t("memory.selectDocument")}</p>
                       </div>
                     </div>
                   )}
@@ -455,7 +465,7 @@ export default function MemoryPage() {
                 fontSize: "14px",
               }}
             >
-              Please select a workspace
+              {t("memory.selectWorkspace")}
             </div>
           )}
         </main>

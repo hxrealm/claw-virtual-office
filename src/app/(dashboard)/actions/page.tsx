@@ -6,6 +6,7 @@ import {
   Play, Loader2, X, CheckCircle, AlertCircle, Clock, Terminal,
 } from "lucide-react";
 import { format } from "date-fns";
+import { useTranslation } from "@/i18n/context";
 
 interface ActionResult {
   action: string;
@@ -76,6 +77,7 @@ export default function ActionsPage() {
   const [results, setResults] = useState<Record<string, ActionResult>>({});
   const [selectedResult, setSelectedResult] = useState<ActionResult | null>(null);
   const [confirmAction, setConfirmAction] = useState<QuickAction | null>(null);
+  const { t } = useTranslation();
 
   const runAction = async (action: QuickAction) => {
     if (action.dangerous) {
@@ -102,7 +104,7 @@ export default function ActionsPage() {
       const result: ActionResult = {
         action: action.id,
         status: "error",
-        output: "Network error",
+        output: t("actions.networkError"),
         duration_ms: 0,
         timestamp: new Date().toISOString(),
       };
@@ -120,10 +122,10 @@ export default function ActionsPage() {
           className="text-3xl font-bold mb-2"
           style={{ fontFamily: "var(--font-heading)", color: "var(--text-primary)" }}
         >
-          Quick Actions
+          {t("actions.title")}
         </h1>
         <p style={{ color: "var(--text-secondary)" }}>
-          Run common maintenance and diagnostic tasks with one click
+          {t("actions.runMaintenance")}
         </p>
       </div>
 
@@ -178,7 +180,7 @@ export default function ActionsPage() {
                     <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
                   )}
                   <span className="flex-1 truncate">
-                    {result.status === "success" ? "Success" : "Failed"} · {result.duration_ms}ms
+                    {result.status === "success" ? t("actions.success") : t("actions.failed")} · {result.duration_ms}ms
                   </span>
                   <Clock className="w-3 h-3 flex-shrink-0" />
                   <span style={{ color: "var(--text-muted)" }}>
@@ -212,12 +214,12 @@ export default function ActionsPage() {
                 {isRunning ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Running...
+                    {t("actions.running")}
                   </>
                 ) : (
                   <>
                     <Play className="w-4 h-4" />
-                    Run
+                    {t("actions.run")}
                     {action.dangerous && <span style={{ fontSize: "0.7rem", opacity: 0.7 }}>⚠️</span>}
                   </>
                 )}
@@ -232,7 +234,7 @@ export default function ActionsPage() {
         <div className="rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
           <div className="p-4 border-b" style={{ borderColor: "var(--border)" }}>
             <h2 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-              Recent Results
+              {t("actions.recentResults")}
             </h2>
           </div>
           <div className="divide-y" style={{ borderColor: "var(--border)" }}>
@@ -299,23 +301,23 @@ export default function ActionsPage() {
             border: "1px solid var(--border)",
           }}>
             <h3 style={{ color: "var(--text-primary)", marginBottom: "0.75rem", fontWeight: 600 }}>
-              ⚠️ Confirm: {confirmAction.label}
+              {t("actions.confirmLabel", { action: confirmAction.label })}
             </h3>
             <p style={{ color: "var(--text-secondary)", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
-              This action may affect running services. Are you sure you want to proceed?
+              {t("actions.confirmMessage", { action: confirmAction.label })}
             </p>
             <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}>
               <button
                 onClick={() => setConfirmAction(null)}
                 style={{ padding: "0.5rem 1rem", borderRadius: "0.5rem", background: "var(--card-elevated)", color: "var(--text-secondary)", border: "none", cursor: "pointer" }}
               >
-                Cancel
+                {t("actions.cancel")}
               </button>
               <button
                 onClick={() => executeAction(confirmAction)}
                 style={{ padding: "0.5rem 1rem", borderRadius: "0.5rem", background: "var(--error, #ef4444)", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
               >
-                Force Execute
+                {t("actions.forceExecute")}
               </button>
             </div>
           </div>

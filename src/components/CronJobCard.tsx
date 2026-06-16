@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useTranslation } from "@/i18n/context";
 
 export interface CronJob {
   id: string;
@@ -102,8 +103,8 @@ function getAgentDisplayName(agentId: string): string {
   return AGENT_NAMES[agentId] || agentId;
 }
 
-function formatPrimaryDate(dateString: string): string {
-  return new Intl.DateTimeFormat("zh-CN", {
+function formatPrimaryDate(dateString: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     month: "numeric",
     day: "numeric",
     weekday: "short",
@@ -112,17 +113,17 @@ function formatPrimaryDate(dateString: string): string {
   }).format(new Date(dateString));
 }
 
-function formatFullDate(dateString: string): string {
-  return new Intl.DateTimeFormat("zh-CN", {
+function formatFullDate(dateString: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(dateString));
 }
 
-function formatRelativeTime(dateString: string): string {
+function formatRelativeTime(dateString: string, t: (key: string, params?: Record<string, string | number>) => string): string {
   const diffMs = new Date(dateString).getTime() - Date.now();
   const absMs = Math.abs(diffMs);
-  const units = [
+  const units: Array<{ size: number; label: string }> = [
     { size: 24 * 60 * 60 * 1000, label: "d" },
     { size: 60 * 60 * 1000, label: "h" },
     { size: 60 * 1000, label: "m" },
@@ -131,11 +132,12 @@ function formatRelativeTime(dateString: string): string {
   for (const unit of units) {
     if (absMs >= unit.size) {
       const value = Math.round(absMs / unit.size);
-      return diffMs >= 0 ? `in ${value}${unit.label}` : `${value}${unit.label} ago`;
+      const time = `${value}${unit.label}`;
+      return diffMs >= 0 ? t("cron.inTime", { time }) : t("cron.timeAgo", { time });
     }
   }
 
-  return diffMs >= 0 ? "any moment now" : "just now";
+  return diffMs >= 0 ? t("cron.anyMoment") : t("cron.justNow");
 }
 
 function formatDuration(durationMs?: number | null): string {
@@ -182,68 +184,68 @@ function getToneStyles(tone: Tone): CSSProperties {
   }
 }
 
-function getHealthMeta(job: CronJob): HealthMeta {
+function getHealthMeta(job: CronJob, t: (key: string, params?: Record<string, string | number>) => string, locale: string): HealthMeta {
   const consecutiveErrors = job.consecutiveErrors ?? 0;
 
   if (!job.lastRun) {
     return {
-      label: "No run history yet",
+      label: t("cron.noRunHistory"),
       tone: "neutral",
-      detailLine: "Results will appear after the first run.",
-      timestampLabel: "Not executed yet",
+      detailLine: t("cron.runResultsHint"),
+      timestampLabel: t("cron.notExecuted"),
     };
   }
 
   if (job.hasIssue || job.lastRunStatus === "error") {
     return {
-      label: "Last run failed",
+      label: t("cron.lastRunFailed"),
       tone: "error",
       detailLine:
         consecutiveErrors > 1
-          ? `Failed ${consecutiveErrors} times in a row`
-          : job.lastError?.trim() || "Expand for details.",
-      timestampLabel: formatFullDate(job.lastRun),
+          ? t("cron.failedNTimes", { n: String(consecutiveErrors) })
+          : job.lastError?.trim() || t("cron.expandForDetails"),
+      timestampLabel: formatFullDate(job.lastRun, locale),
     };
   }
 
   if (job.lastRunStatus === "ok") {
     return {
-      label: "Last run succeeded",
+      label: t("cron.lastRunSucceeded"),
       tone: "success",
-      detailLine: `Duration: ${formatDuration(job.lastDurationMs)}`,
-      timestampLabel: formatFullDate(job.lastRun),
+      detailLine: t("cron.duration", { duration: formatDuration(job.lastDurationMs) }),
+      timestampLabel: formatFullDate(job.lastRun, locale),
     };
   }
 
   return {
-    label: `Last run: ${job.lastRunStatus || "unknown"}`,
+    label: t("cron.lastRunStatus", { status: job.lastRunStatus || "unknown" }),
     tone: "neutral",
-    detailLine: `Duration: ${formatDuration(job.lastDurationMs)}`,
-    timestampLabel: formatFullDate(job.lastRun),
+    detailLine: t("cron.duration", { duration: formatDuration(job.lastDurationMs) }),
+    timestampLabel: formatFullDate(job.lastRun, locale),
   };
 }
 
-function getTimeMeta(job: CronJob): { label: string; value: string; hint: string } {
+function getTimeMeta(job: CronJob, t: (key: string, params?: Record<string, string | number>) => string, locale: string): { label: string; value: string; hint: string } {
   if (job.nextRun) {
     return {
-      label: job.recurrenceKind === "once" ? "Execution Time" : "Next Run",
-      value: formatPrimaryDate(job.nextRun),
-      hint: formatRelativeTime(job.nextRun),
+      label: job.recurrenceKind === "once" ? t("cron.executionTime") : t("cron.nextRun"),
+      value: formatPrimaryDate(job.nextRun, locale),
+      hint: formatRelativeTime(job.nextRun, t),
     };
   }
 
   if (job.recurrenceKind === "once" && job.lastRun) {
     return {
-      label: "Executed",
-      value: formatPrimaryDate(job.lastRun),
-      hint: "This is a one-time job.",
+      label: t("cron.executed"),
+      value: formatPrimaryDate(job.lastRun, locale),
+      hint: t("cron.oneTimeJob"),
     };
   }
 
   return {
-    label: "Schedule Info",
-    value: "Not scheduled",
-    hint: "Please check the schedule configuration.",
+    label: t("cron.scheduleInfo"),
+    value: t("cron.notScheduled"),
+    hint: t("cron.checkScheduleConfig"),
   };
 }
 
@@ -297,9 +299,16 @@ export function CronJobCard({
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
   const [draftPrompt, setDraftPrompt] = useState(job.detailsText?.trim() || "");
   const [isSavingPrompt, setIsSavingPrompt] = useState(false);
+  const { t, locale } = useTranslation();
 
-  const health = useMemo(() => getHealthMeta(job), [job]);
-  const timing = useMemo(() => getTimeMeta(job), [job]);
+  const tAgentName = (id: string, fallback: string) => {
+    const key = `agent.name.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
+
+  const health = useMemo(() => getHealthMeta(job, t, locale), [job, t, locale]);
+  const timing = useMemo(() => getTimeMeta(job, t, locale), [job, t, locale]);
   const StatusIcon = getStatusIcon(health.tone);
   const promptText = job.detailsText?.trim() || job.description || "";
 
@@ -353,12 +362,12 @@ export function CronJobCard({
               {job.name}
             </h3>
             <MetaPill tone="neutral">
-              {getAgentEmoji(job.agentId)} {getAgentDisplayName(job.agentId)}
+              {getAgentEmoji(job.agentId)} {tAgentName(job.agentId, getAgentDisplayName(job.agentId))}
             </MetaPill>
             <MetaPill tone={job.recurrenceKind === "once" ? "neutral" : "success"}>
-              {job.recurrenceLabel || "Uncategorized"}
+              {job.recurrenceLabel || t("cron.uncategorized")}
             </MetaPill>
-            {!job.enabled && <MetaPill tone="warning">Paused</MetaPill>}
+            {!job.enabled && <MetaPill tone="warning">{t("cron.paused")}</MetaPill>}
           </div>
         </div>
 
@@ -378,7 +387,7 @@ export function CronJobCard({
           }}
         >
           {job.enabled ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-          {job.enabled ? "Enabled" : "Paused"}
+          {job.enabled ? t("cron.enabledTasks") : t("cron.paused")}
         </button>
       </div>
 
@@ -476,9 +485,9 @@ export function CronJobCard({
         >
           <AlertTriangle className="w-4 h-4" style={{ color: "var(--error)", marginTop: "0.1rem", flexShrink: 0 }} />
           <div>
-            <div style={{ color: "var(--error)", fontSize: "0.8rem", fontWeight: 800 }}>Bug / Error Alert</div>
+            <div style={{ color: "var(--error)", fontSize: "0.8rem", fontWeight: 800 }}>{t("cron.bugAlert")}</div>
             <div style={{ color: "var(--text-primary)", fontSize: "0.76rem", lineHeight: 1.5, marginTop: "0.2rem" }}>
-              {job.lastError?.trim() || "The last execution encountered an error."}
+              {job.lastError?.trim() || t("cron.lastExecutionError")}
             </div>
           </div>
         </div>
@@ -510,7 +519,7 @@ export function CronJobCard({
                 flexWrap: "wrap",
               }}
             >
-              <SectionTitle>Job Prompt</SectionTitle>
+              <SectionTitle>{t("cron.jobPrompt")}</SectionTitle>
               {!isEditingPrompt ? (
                 <button
                   onClick={() => setIsEditingPrompt(true)}
@@ -529,7 +538,7 @@ export function CronJobCard({
                   }}
                 >
                   <Pencil className="w-4 h-4" />
-                  Edit Prompt
+                  {t("cron.editPrompt")}
                 </button>
               ) : (
                 <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap" }}>
@@ -552,7 +561,7 @@ export function CronJobCard({
                     }}
                   >
                     <Save className="w-4 h-4" />
-                    {isSavingPrompt ? "Saving..." : "Save"}
+                    {isSavingPrompt ? t("cron.saving") : t("common.save")}
                   </button>
                   <button
                     onClick={() => {
@@ -575,7 +584,7 @@ export function CronJobCard({
                     }}
                   >
                     <X className="w-4 h-4" />
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                 </div>
               )}
@@ -610,7 +619,7 @@ export function CronJobCard({
                   wordBreak: "break-word",
                 }}
               >
-                {promptText || "No prompt configured."}
+                {promptText || t("cron.noPrompt")}
               </div>
             )}
           </section>
@@ -645,7 +654,7 @@ export function CronJobCard({
           }}
         >
           {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          {expanded ? "Collapse" : "Details"}
+          {expanded ? t("cron.collapse") : t("cron.details")}
         </button>
 
         <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap" }}>
@@ -665,7 +674,7 @@ export function CronJobCard({
             }}
           >
             <Play className="w-4 h-4" />
-            Run Now
+            {t("cron.runNow")}
           </button>
 
           <button
@@ -687,7 +696,7 @@ export function CronJobCard({
             }}
           >
             <Pencil className="w-4 h-4" />
-            Edit
+            {t("cron.edit")}
           </button>
 
           <button
@@ -706,7 +715,7 @@ export function CronJobCard({
             }}
           >
             <Trash2 className="w-4 h-4" />
-            Delete
+            {t("cron.delete")}
           </button>
         </div>
       </div>

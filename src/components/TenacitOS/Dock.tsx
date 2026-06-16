@@ -18,29 +18,31 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-
-const dockItems = [
-  { href: "/", label: "Dashboard", icon: Home },
-  { href: "/calendar", label: "Calendar", icon: Calendar },
-  { href: "/social", label: "Social Media", icon: Share2 },
-  { href: "/files", label: "Files", icon: FolderOpen },
-  { href: "/memory", label: "Reports", icon: Brain },
-  { href: "/office", label: "3D Office", icon: Building2 },
-  { href: "/cron", label: "Cron Jobs", icon: Clock },
-  { href: "/skills", label: "Skills", icon: Puzzle },
-  { href: "/costs", label: "Cost Analysis", icon: DollarSign },
-  { href: "/settings", label: "Settings", icon: Settings },
-];
-
-// Mobile: show top 5 in tab bar, rest in "more" drawer
-const mobileTabItems = dockItems.slice(0, 4);
-const mobileMoreItems = dockItems.slice(4);
+import { useTranslation } from "@/i18n/context";
 
 export function Dock() {
   const pathname = usePathname();
   const isOffice = pathname === "/office";
   const isMobile = useIsMobile();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { t } = useTranslation();
+
+  const dockItems = [
+    { href: "/", label: t("nav.dashboard"), icon: Home },
+    { href: "/calendar", label: t("nav.calendar"), icon: Calendar },
+    { href: "/social", label: t("nav.social"), icon: Share2 },
+    { href: "/files", label: t("nav.files"), icon: FolderOpen },
+    { href: "/memory", label: t("nav.reports"), icon: Brain },
+    { href: "/office", label: t("nav.office"), icon: Building2 },
+    { href: "/cron", label: t("nav.cron"), icon: Clock },
+    { href: "/skills", label: t("nav.skills"), icon: Puzzle },
+    { href: "/costs", label: t("nav.costs"), icon: DollarSign },
+    { href: "/settings", label: t("nav.settings"), icon: Settings },
+  ];
+
+  // Mobile: show top 5 in tab bar, rest in "more" drawer
+  const mobileTabItems = dockItems.slice(0, 4);
+  const mobileMoreItems = dockItems.slice(4);
 
   // Check if current path is in "more" items
   const isMoreActive = mobileMoreItems.some(
@@ -59,11 +61,11 @@ export function Dock() {
             left: 0,
             right: 0,
             height: "64px",
-            backgroundColor: isOffice ? "rgba(0, 0, 0, 0.85)" : "var(--surface)",
+            backgroundColor: isOffice ? "var(--office-panel-bg-strong)" : "var(--surface)",
             backdropFilter: "blur(20px)",
             WebkitBackdropFilter: "blur(20px)",
             borderTop: isOffice
-              ? "1px solid rgba(255, 255, 255, 0.08)"
+              ? "1px solid var(--office-panel-border)"
               : "1px solid var(--border)",
             display: "flex",
             alignItems: "center",
@@ -78,10 +80,10 @@ export function Dock() {
               pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
             const Icon = item.icon;
             const iconColor = isOffice
-              ? isActive ? "#FFFFFF" : "rgba(255,255,255,0.5)"
+              ? isActive ? "var(--office-panel-text)" : "var(--office-panel-text-secondary)"
               : isActive ? "var(--accent)" : "var(--text-secondary)";
             const labelColor = isOffice
-              ? isActive ? "#FFFFFF" : "rgba(255,255,255,0.4)"
+              ? isActive ? "var(--office-panel-text)" : "var(--office-panel-text-muted)"
               : isActive ? "var(--accent)" : "var(--text-muted)";
 
             return (
@@ -130,8 +132,8 @@ export function Dock() {
                 width: "22px",
                 height: "22px",
                 color: isMoreActive
-                  ? (isOffice ? "#FFFFFF" : "var(--accent)")
-                  : (isOffice ? "rgba(255,255,255,0.5)" : "var(--text-secondary)"),
+                  ? (isOffice ? "var(--office-panel-text)" : "var(--accent)")
+                  : (isOffice ? "var(--office-panel-text-secondary)" : "var(--text-secondary)"),
                 strokeWidth: isMoreActive ? 2.5 : 2,
               }}
             />
@@ -140,11 +142,11 @@ export function Dock() {
                 fontSize: "10px",
                 fontWeight: isMoreActive ? 600 : 500,
                 color: isMoreActive
-                  ? (isOffice ? "#FFFFFF" : "var(--accent)")
-                  : (isOffice ? "rgba(255,255,255,0.4)" : "var(--text-muted)"),
+                  ? (isOffice ? "var(--office-panel-text)" : "var(--accent)")
+                  : (isOffice ? "var(--office-panel-text-muted)" : "var(--text-muted)"),
               }}
             >
-              More
+              {t("nav.more")}
             </span>
           </button>
         </nav>
@@ -155,7 +157,7 @@ export function Dock() {
             style={{
               position: "fixed",
               inset: 0,
-              backgroundColor: "rgba(0,0,0,0.6)",
+              backgroundColor: "var(--office-backdrop)",
               zIndex: 55,
             }}
             onClick={() => setDrawerOpen(false)}
@@ -169,17 +171,19 @@ export function Dock() {
             bottom: drawerOpen ? "64px" : "-100%",
             left: 0,
             right: 0,
-            backgroundColor: "var(--surface)",
-            borderTop: "1px solid var(--border)",
+            backgroundColor: isOffice ? "var(--office-panel-bg-strong)" : "var(--surface)",
+            borderTop: isOffice ? "1px solid var(--office-panel-border)" : "1px solid var(--border)",
             borderRadius: "16px 16px 0 0",
             padding: "16px",
             paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))",
             zIndex: 56,
             transition: "bottom 0.3s ease",
+            backdropFilter: isOffice ? "blur(24px)" : undefined,
+            WebkitBackdropFilter: isOffice ? "blur(24px)" : undefined,
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <span style={{ fontFamily: "var(--font-heading)", fontSize: "16px", fontWeight: 700, color: "var(--text-primary)" }}>More</span>
+            <span style={{ fontFamily: "var(--font-heading)", fontSize: "16px", fontWeight: 700, color: "var(--text-primary)" }}>{t("nav.more")}</span>
             <button onClick={() => setDrawerOpen(false)} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px" }}>
               <X style={{ width: "20px", height: "20px", color: "var(--text-secondary)" }} />
             </button>
@@ -201,13 +205,33 @@ export function Dock() {
                     gap: "6px",
                     padding: "16px 8px",
                     borderRadius: "12px",
-                    backgroundColor: isActive ? "var(--accent-soft)" : "var(--surface-elevated)",
+                    backgroundColor: isActive
+                      ? (isOffice ? "var(--office-panel-active)" : "var(--accent-soft)")
+                      : (isOffice ? "var(--office-panel-chip)" : "var(--surface-elevated)"),
                     textDecoration: "none",
                     minHeight: "44px",
                   }}
                 >
-                  <Icon style={{ width: "24px", height: "24px", color: isActive ? "var(--accent)" : "var(--text-secondary)" }} />
-                  <span style={{ fontSize: "11px", fontWeight: isActive ? 600 : 500, color: isActive ? "var(--accent)" : "var(--text-secondary)" }}>{item.label}</span>
+                  <Icon
+                    style={{
+                      width: "24px",
+                      height: "24px",
+                      color: isActive
+                        ? (isOffice ? "var(--office-panel-text)" : "var(--accent)")
+                        : (isOffice ? "var(--office-panel-text-secondary)" : "var(--text-secondary)"),
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontSize: "11px",
+                      fontWeight: isActive ? 600 : 500,
+                      color: isActive
+                        ? (isOffice ? "var(--office-panel-text)" : "var(--accent)")
+                        : (isOffice ? "var(--office-panel-text-secondary)" : "var(--text-secondary)"),
+                    }}
+                  >
+                    {item.label}
+                  </span>
                 </Link>
               );
             })}
@@ -227,11 +251,11 @@ export function Dock() {
         top: 0,
         bottom: 0,
         width: "68px",
-        backgroundColor: isOffice ? "rgba(0, 0, 0, 0.5)" : "var(--surface)",
+        backgroundColor: isOffice ? "var(--office-panel-bg)" : "var(--surface)",
         backdropFilter: isOffice ? "blur(20px)" : undefined,
         WebkitBackdropFilter: isOffice ? "blur(20px)" : undefined,
         borderRight: isOffice
-          ? "1px solid rgba(255, 255, 255, 0.08)"
+          ? "1px solid var(--office-panel-border)"
           : "1px solid var(--border)",
         display: "flex",
         flexDirection: "column",
@@ -246,19 +270,19 @@ export function Dock() {
         const Icon = item.icon;
 
         const iconColor = isOffice
-          ? isActive ? "#FFFFFF" : "rgba(255,255,255,0.5)"
+          ? isActive ? "var(--office-panel-text)" : "var(--office-panel-text-secondary)"
           : isActive ? "var(--accent)" : "var(--text-secondary)";
 
         const labelColor = isOffice
-          ? isActive ? "#FFFFFF" : "rgba(255,255,255,0.4)"
+          ? isActive ? "var(--office-panel-text)" : "var(--office-panel-text-muted)"
           : isActive ? "var(--accent)" : "var(--text-muted)";
 
         const activeBg = isOffice
-          ? "rgba(255, 255, 255, 0.1)"
+          ? "var(--office-panel-active)"
           : "var(--accent-soft)";
 
         const hoverBg = isOffice
-          ? "rgba(255, 255, 255, 0.1)"
+          ? "var(--office-panel-hover)"
           : "var(--surface-hover)";
 
         return (

@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { format, addDays, startOfDay, isSameDay } from "date-fns";
 import { Clock, Repeat, CalendarX } from "lucide-react";
+import { useTranslation } from "@/i18n/context";
 import { getNextRuns, isValidCron } from "@/lib/cron-parser";
 import type { CronJob } from "./CronJobCard";
 
@@ -88,6 +89,7 @@ interface CronWeeklyTimelineProps {
 }
 
 export function CronWeeklyTimeline({ jobs }: CronWeeklyTimelineProps) {
+  const { t } = useTranslation();
   const now = useMemo(() => new Date(), []);
   const sevenDaysOut = useMemo(
     () => new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
@@ -157,7 +159,7 @@ export function CronWeeklyTimeline({ jobs }: CronWeeklyTimelineProps) {
 
       columns.push({
         date,
-        label: isToday ? "Today" : format(date, "EEE d"),
+        label: isToday ? t("cron.today") : format(date, "EEE d"),
         subLabel: isToday ? format(date, "EEE d") : format(date, "MMM"),
         isToday,
         events: dayEvents,
@@ -187,7 +189,7 @@ export function CronWeeklyTimeline({ jobs }: CronWeeklyTimelineProps) {
         }}
       >
         <CalendarX style={{ width: 48, height: 48, opacity: 0.4 }} />
-        <p style={{ fontSize: "0.9rem" }}>No active jobs to display</p>
+        <p style={{ fontSize: "0.9rem" }}>{t("cron.noActiveJobs")}</p>
       </div>
     );
   }

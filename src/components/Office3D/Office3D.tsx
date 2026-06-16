@@ -4,13 +4,14 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { AGENTS } from './agentsConfig';
-import type { AgentState } from './agentsConfig';
+import type { AgentConfig, AgentState } from './agentsConfig';
 import AgentDesk from './AgentDesk';
 import AgentAvatar from './AgentAvatar';
 import RoundTable from './RoundTable';
 import Floor from './Floor';
 import Walls from './Walls';
 import Lights from './Lights';
+import { officeThemes, type OfficeTheme } from './officeTheme';
 import AgentPanel from './AgentPanel';
 import AgentStatusBar from './AgentStatusBar';
 import AgentListPanel from './AgentListPanel';
@@ -24,8 +25,13 @@ import StudyCorner from './StudyCorner';
 import FoldingScreen from './FoldingScreen';
 import TVScreen from './TVScreen';
 import WallClock from './WallClock';
+import CeilingBeams from './CeilingBeams';
+import CoffeeMachine from './CoffeeMachine';
+import FileCabinet from './FileCabinet';
+import PlantPot from './PlantPot';
 
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useTranslation } from "@/i18n/context";
 
 const EMPTY_CLAWTEAM_SUMMARY = { pending: 0, in_progress: 0, completed: 0, blocked: 0 };
 const ACTIVE_CLAWTEAM_REFRESH_MS = 10000;
@@ -48,8 +54,8 @@ type OfficeCameraPreset = {
 const OFFICE_CAMERA_PRESETS: Record<OfficeCameraPreset['id'], OfficeCameraPreset> = {
   default: {
     id: DEFAULT_OFFICE_CAMERA_PRESET_ID,
-    camera: { position: [-15, 16, 28], fov: 60 },
-    orbitTarget: [-15, 0, 0],
+    camera: { position: [-16, 16, 28], fov: 60 },
+    orbitTarget: [-7, 0, 0.5],
   },
   breakroom: {
     id: BREAKROOM_OFFICE_CAMERA_PRESET_ID,
@@ -129,11 +135,13 @@ function OfficeSceneTicker() {
   return null;
 }
 
-export default function Office3D() {
+export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: OfficeTheme }) {
+  const th = officeThemes[theme];
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
   const [interactionModal, setInteractionModal] = useState<string | null>(null);
   const [controlMode] = useState<'orbit' | 'fps'>('orbit');
   const isMobile = useIsMobile();
+  const { t } = useTranslation();
   const [officeCameraPreset, setOfficeCameraPreset] = useState<OfficeCameraPreset>(() => getOfficeCameraPresetFromWindow());
   const [isOfficeQaMode, setIsOfficeQaMode] = useState<boolean>(() => (
     typeof window !== 'undefined' && isOfficeQaEnabled(window.location.search)
@@ -150,6 +158,8 @@ export default function Office3D() {
   const [clawTeamName, setClawTeamName] = useState('');
   const clawTeamPollTimeoutRef = useRef<number | null>(null);
 
+  const [configuredAgentIds, setConfiguredAgentIds] = useState<Set<string>>(new Set(AGENTS.map(a => a.id)));
+  const [configuredAgentMeta, setConfiguredAgentMeta] = useState<Record<string, { name: string; emoji: string; color: string; avatar?: string | null }>>({});
   const [agentStates, setAgentStates] = useState<Record<string, AgentState>>(() => {
     const initial: Record<string, AgentState> = {};
     for (const agent of AGENTS) {
@@ -158,12 +168,94 @@ export default function Office3D() {
     return initial;
   });
 
+  // Pre-compute an AGENTS lookup map for fast ID-based access
+  const agentsById = new Map<string, AgentConfig>(AGENTS.map(a => [a.id, a]));
+
+  // Compute visible agents: only show agents that are actually configured (from API).
+  // Use hardcoded positions for matching IDs; override name with API-provided values.
+  const visibleAgents: AgentConfig[] = (() => {
+    const sortedIds = Array.from(configuredAgentIds);
+    const unusedPositions = AGENTS.filter(a => !configuredAgentIds.has(a.id));
+    let fallbackIdx = 0;
+
+    return sortedIds.map(id => {
+      const existing = agentsById.get(id);
+      const meta = configuredAgentMeta[id];
+      const apiName = meta?.name;
+
+      if (existing) {
+        // Use hardcoded positions but override name/emoji/color/avatar from API if available
+        if (!apiName && !meta?.emoji && !meta?.color && !meta?.avatar) return existing;
+        return {
+          ...existing,
+          ...(apiName ? { name: apiName } : {}),
+          ...(meta?.emoji ? { emoji: meta.emoji } : {}),
+          ...(meta?.color ? { color: meta.color } : {}),
+          ...(meta?.avatar ? { avatar: meta.avatar } : {}),
+        };
+      }
+
+      // Fallback: generate a basic config for an agent not in the hardcoded AGENTS list.
+      // Reuse unused hardcoded positions to avoid overlapping.
+      const fallbackDesk = unusedPositions[fallbackIdx++];
+      const pos = fallbackDesk
+        ? { desk: fallbackDesk.deskPosition, seat: fallbackDesk.seatPosition, table: fallbackDesk.tablePosition, face: fallbackDesk.faceDirection }
+        : { desk: [0, 0, 5.5] as [number,number,number], seat: [0, 0.62, 6.2] as [number,number,number], table: [0, 0.6, 1.3] as [number,number,number], face: 0 };
+
+      return {
+        id,
+        name: apiName || id,
+        emoji: meta?.emoji || '🤖',
+        avatar: meta?.avatar || undefined,
+        deskPosition: pos.desk,
+        seatPosition: pos.seat,
+        tablePosition: pos.table,
+        faceDirection: pos.face,
+        color: meta?.color || '#666666',
+        role: 'Agent',
+        position: pos.desk,
+      };
+    });
+  })();
+
   const fetchAgentStates = useCallback(async () => {
     try {
       const res = await fetch('/api/office');
       if (!res.ok) return;
       const data = await res.json();
       if (!data.agents || !Array.isArray(data.agents)) return;
+
+      // Track which agent IDs are actually configured and their metadata
+      const apiIds = new Set<string>();
+      const apiMeta: Record<string, { name: string; emoji: string; color: string; avatar?: string | null }> = {};
+      for (const a of data.agents) {
+        if (a.id) {
+          apiIds.add(a.id);
+          apiMeta[a.id] = {
+            name: a.name || a.id,
+            emoji: a.emoji || '🤖',
+            color: a.color || '#666666',
+            avatar: a.avatar || null,
+          };
+        }
+      }
+      setConfiguredAgentIds(prev => {
+        if (prev.size === apiIds.size && [...prev].every(id => apiIds.has(id))) return prev;
+        return apiIds;
+      });
+      setConfiguredAgentMeta(prev => {
+        // Only update if values actually changed
+        const keys = Object.keys(apiMeta);
+        if (keys.length === Object.keys(prev).length
+          && keys.every(k =>
+            prev[k]?.name === apiMeta[k].name
+            && prev[k]?.emoji === apiMeta[k].emoji
+            && prev[k]?.color === apiMeta[k].color
+            && prev[k]?.avatar === apiMeta[k].avatar
+          )
+        ) return prev;
+        return apiMeta;
+      });
 
       setAgentStates(prev => {
         const next = { ...prev };
@@ -351,7 +443,7 @@ export default function Office3D() {
   const handleCloseModal = () => setInteractionModal(null);
 
   return (
-    <div className={`office-3d-root fixed top-0 bottom-0 right-0 z-0 ${isMobile ? 'left-0 pb-16' : 'left-[68px]'}`} style={{ backgroundColor: '#0a1628' }} suppressHydrationWarning>
+    <div className={`office-3d-root fixed top-0 bottom-0 right-0 z-0 ${isMobile ? 'left-0 pb-16' : 'left-[68px]'}`} style={{ backgroundColor: th.background }} suppressHydrationWarning>
       <Canvas
         key={`office-canvas-${officeCameraPreset.id}`}
         camera={officeCameraPreset.camera}
@@ -363,7 +455,7 @@ export default function Office3D() {
         style={{ width: '100%', height: '100%' }}
       >
         {isOfficeQaMode ? <OfficeSceneTicker /> : null}
-        <color attach="background" args={['#0a1628']} />
+        <color attach="background" args={[th.background]} />
 
         <Suspense fallback={
           <mesh>
@@ -371,9 +463,9 @@ export default function Office3D() {
             <meshStandardMaterial color="orange" />
           </mesh>
         }>
-          <Lights />
-          <Floor />
-          <Walls />
+          <Lights theme={theme} />
+          <Floor theme={theme} />
+          <Walls theme={theme} />
 
           {/* Central display table */}
           <RoundTable />
@@ -391,16 +483,28 @@ export default function Office3D() {
           <BreakRoom />
           <StudyCorner />
           <FoldingScreen />
-          {/* <CeilingBeams /> */}
+          <CeilingBeams />
 
           {/* Large TV - on the back wall in front of agent desks */}
           <TVScreen />
+
+          {/* Coffee station */}
+          <CoffeeMachine position={[9.3, 0, 5.2]} />
+
+          {/* File cabinet near study corner */}
+          <FileCabinet position={[-12, 0, -3.5]} />
+
+          {/* Zone boundary planters */}
+          <PlantPot position={[-5, 0, -4]} />
+          <PlantPot position={[5, 0, -4]} />
+          <PlantPot position={[-4, 0, 3]} />
+          <PlantPot position={[4, 0, 3]} />
 
           {/* Large Apple-style clock - above the ceiling */}
           <WallClock position={[0, 16, -30]} />
 
           {/* Agent Desks */}
-          {AGENTS.map((agent) => (
+          {visibleAgents.map((agent) => (
             <AgentDesk
               key={agent.id}
               agent={agent}
@@ -411,7 +515,7 @@ export default function Office3D() {
           ))}
 
           {/* Agent Avatars */}
-          {AGENTS.map((agent) => (
+          {visibleAgents.map((agent) => (
             <AgentAvatar
               key={`avatar-${agent.id}`}
               agent={agent}
@@ -437,9 +541,9 @@ export default function Office3D() {
       </Canvas>
 
       {/* Agent detail panel */}
-      {selectedAgent && (
+      {selectedAgent && visibleAgents.some(a => a.id === selectedAgent) && (
         <AgentPanel
-          agent={AGENTS.find(a => a.id === selectedAgent)!}
+          agent={visibleAgents.find(a => a.id === selectedAgent)!}
           state={agentStates[selectedAgent] ?? defaultState(selectedAgent)}
           onClose={handleClosePanel}
         />
@@ -448,7 +552,7 @@ export default function Office3D() {
       {/* Left Agent List Panel - hidden on mobile */}
       {!isMobile && (
         <AgentListPanel
-          agents={AGENTS}
+          agents={visibleAgents}
           agentStates={agentStates}
           selectedAgent={selectedAgent}
           onSelectAgent={handleDeskClick}
@@ -460,7 +564,7 @@ export default function Office3D() {
 
       {/* Bottom Agent Status Bar */}
       <AgentStatusBar
-        agents={AGENTS}
+        agents={visibleAgents}
         agentStates={agentStates}
         selectedAgent={selectedAgent}
         onSelectAgent={handleDeskClick}
@@ -472,9 +576,9 @@ export default function Office3D() {
           <div className="bg-gray-900 border border-yellow-500 rounded-lg p-8 max-w-2xl w-full mx-4 shadow-2xl">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold text-yellow-400">
-                {interactionModal === 'memory' && '📁 Reports'}
-                {interactionModal === 'roadmap' && '📋 Roadmap & Planning'}
-                {interactionModal === 'energy' && '☕ Agent Energy Dashboard'}
+                {interactionModal === 'memory' && t("office.reports")}
+                {interactionModal === 'roadmap' && t("office.roadmap")}
+                {interactionModal === 'energy' && t("office.energy")}
               </h2>
               <button
                 onClick={handleCloseModal}
@@ -487,33 +591,33 @@ export default function Office3D() {
             <div className="text-gray-300 space-y-4">
               {interactionModal === 'memory' && (
                 <>
-                  <p className="text-lg">📚 Browse workspace documents, memory & skills</p>
+                  <p className="text-lg">{t("office.browseMemory")}</p>
                   <div className="bg-gray-800 p-4 rounded border border-gray-700">
-                    <p className="text-sm text-gray-400 mb-2">Quick Links:</p>
+                    <p className="text-sm text-gray-400 mb-2">{t("office.quickLinks")}</p>
                     <ul className="space-y-2">
-                      <li><a href="/memory" className="text-yellow-400 hover:underline">→ Open Reports</a></li>
-                      <li><a href="/files" className="text-yellow-400 hover:underline">→ File Manager</a></li>
+                      <li><a href="/memory" className="text-yellow-400 hover:underline">{t("office.openReports")}</a></li>
+                      <li><a href="/files" className="text-yellow-400 hover:underline">{t("office.openFiles")}</a></li>
                     </ul>
                   </div>
                 </>
               )}
               {interactionModal === 'roadmap' && (
                 <>
-                  <p className="text-lg">🗺️ Project Roadmap & Planning Panel</p>
+                  <p className="text-lg">{t("office.roadmapPanel")}</p>
                   <div className="bg-gray-800 p-4 rounded border border-gray-700">
-                    <p className="text-sm text-gray-400 mb-2">Current Phase:</p>
+                    <p className="text-sm text-gray-400 mb-2">{t("office.currentPhase")}</p>
                     <ul className="space-y-2">
                       <li className="flex items-center gap-2">
                         <span className="text-green-400">✓</span>
-                        <span>Phase 0: TenacitOS Shell</span>
+                        <span>{t("office.phase0")}</span>
                       </li>
                       <li className="flex items-center gap-2">
                         <span className="text-yellow-400">●</span>
-                        <span>Phase 8: 3D Office (MVP)</span>
+                        <span>{t("office.phase8")}</span>
                       </li>
                       <li className="flex items-center gap-2">
                         <span className="text-gray-500">○</span>
-                        <span>Phase 2: File Browser Pro</span>
+                        <span>{t("office.phase2")}</span>
                       </li>
                     </ul>
                   </div>
@@ -521,18 +625,18 @@ export default function Office3D() {
               )}
               {interactionModal === 'energy' && (
                 <>
-                  <p className="text-lg">⚡ Agent Activity & Energy Level</p>
+                  <p className="text-lg">{t("office.energyPanel")}</p>
                   <div className="bg-gray-800 p-4 rounded border border-gray-700 space-y-3">
                     <div>
-                      <p className="text-sm text-gray-400">Today's Token Usage:</p>
+                      <p className="text-sm text-gray-400">{t("office.todayTokens")}</p>
                       <p className="text-2xl font-bold text-yellow-400">47,000</p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-400">Active Agents:</p>
+                      <p className="text-sm text-gray-400">{t("office.activeAgents")}</p>
                       <p className="text-2xl font-bold text-green-400">3 / 6</p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-400">System Uptime:</p>
+                      <p className="text-sm text-gray-400">{t("office.systemUptime")}</p>
                       <p className="text-2xl font-bold text-blue-400">12h 34m</p>
                     </div>
                   </div>
@@ -544,7 +648,7 @@ export default function Office3D() {
               onClick={handleCloseModal}
               className="mt-6 w-full bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-3 rounded transition-colors"
             >
-              Close
+              {t("office.close")}
             </button>
           </div>
         </div>

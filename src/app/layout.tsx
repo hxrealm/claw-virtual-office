@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Sora, JetBrains_Mono } from "next/font/google";
+import { LanguageProvider } from "@/i18n/context";
+import { ThemeProvider } from './ThemeProvider';
 import "./globals.css";
 
 const inter = Inter({ 
@@ -45,16 +47,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="zh" className="dark">
-      <body 
+    <html lang="en" suppressHydrationWarning>
+      <body
         className={`${inter.variable} ${sora.variable} ${jetbrainsMono.variable} font-sans`}
-        style={{ 
-          backgroundColor: 'var(--background)', 
+        style={{
+          backgroundColor: 'var(--background)',
           color: 'var(--foreground)',
           fontFamily: 'var(--font-body)'
         }}
       >
-        {children}
+        <ThemeProvider><LanguageProvider>{children}</LanguageProvider></ThemeProvider>
       </body>
     </html>
   );

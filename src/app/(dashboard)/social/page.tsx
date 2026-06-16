@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useTranslation } from "@/i18n/context";
 
 /* ─── Types ─── */
 interface SocialPost {
@@ -77,13 +78,6 @@ function fmtDate(d: Date) {
   return parts;
 }
 
-const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 /* ─── Post Detail Modal ─── */
 function PostModal({
   post,
@@ -92,9 +86,10 @@ function PostModal({
   post: SocialPost;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const isLinkedin = post.platform === "linkedin";
-  const platformLabel = isLinkedin ? "LinkedIn" : "Xiaohongshu";
-  const statusLabel = post.status === "published" ? "✅ Published" : "🕐 Scheduled";
+  const platformLabel = isLinkedin ? t("social.platformLinkedIn") : t("social.platformXiaohongshu");
+  const statusLabel = post.status === "published" ? t("social.statusPublished") : t("social.statusScheduled");
   const catStyle = CAT_COLORS[post.purpose?.category || ""] || {
     bg: "rgba(255,255,255,0.06)",
     color: "var(--text-secondary)",
@@ -238,7 +233,7 @@ function PostModal({
                 letterSpacing: ".3px",
               }}
             >
-              📌 Post Purpose
+              {t("social.postPurpose")}
             </h4>
             {post.purpose.category && (
               <span
@@ -321,6 +316,20 @@ export default function SocialPage() {
   const [data, setData] = useState<SocialData | null>(null);
   const [loading, setLoading] = useState(true);
   const [monthOffset, setMonthOffset] = useState(0);
+  const { t } = useTranslation();
+
+  const MONTH_NAMES = [
+    t("social.months.january"), t("social.months.february"), t("social.months.march"),
+    t("social.months.april"), t("social.months.may"), t("social.months.june"),
+    t("social.months.july"), t("social.months.august"), t("social.months.september"),
+    t("social.months.october"), t("social.months.november"), t("social.months.december"),
+  ];
+
+  const WEEKDAYS = [
+    t("social.weekdays.mon"), t("social.weekdays.tue"), t("social.weekdays.wed"),
+    t("social.weekdays.thu"), t("social.weekdays.fri"), t("social.weekdays.sat"), t("social.weekdays.sun"),
+  ];
+
   const [selectedPost, setSelectedPost] = useState<SocialPost | null>(null);
 
   const fetchData = useCallback(async () => {
@@ -405,7 +414,7 @@ export default function SocialPage() {
                 fontFamily: "var(--font-heading)",
               }}
             >
-              📱 Social Media
+              {t("social.title")}
             </h2>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <button
@@ -467,7 +476,7 @@ export default function SocialPage() {
                   color: "var(--text-secondary)",
                 }}
               >
-                Today
+                {t("social.today")}
               </button>
             </div>
           </div>
@@ -615,7 +624,7 @@ export default function SocialPage() {
                 color: "var(--text-primary)",
               }}
             >
-              📊 This Month's Stats
+              {t("social.thisMonthStats")}
             </h3>
             {/* Platform counts */}
             <div
@@ -645,7 +654,7 @@ export default function SocialPage() {
                     display: "inline-block",
                   }}
                 />
-                LinkedIn
+                {t("social.platformLinkedIn")}
               </div>
               <span
                 style={{
@@ -654,7 +663,7 @@ export default function SocialPage() {
                   color: "var(--text-primary)",
                 }}
               >
-                {linkedinCount} posts
+                {t("social.postsCount", { count: String(linkedinCount) })}
               </span>
             </div>
             <div
@@ -684,7 +693,7 @@ export default function SocialPage() {
                     display: "inline-block",
                   }}
                 />
-                Xiaohongshu
+                {t("social.platformXiaohongshu")}
               </div>
               <span
                 style={{
@@ -693,7 +702,7 @@ export default function SocialPage() {
                   color: "var(--text-primary)",
                 }}
               >
-                {xhsCount} posts
+                {t("social.postsCount", { count: String(xhsCount) })}
               </span>
             </div>
 
@@ -713,7 +722,7 @@ export default function SocialPage() {
                   fontWeight: 600,
                 }}
               >
-                Category Distribution
+                {t("social.categoryDistribution")}
               </div>
               {Object.entries(cats).map(([cat, count]) => {
                 const style = CAT_COLORS[cat] || {
@@ -765,7 +774,7 @@ export default function SocialPage() {
                   fontWeight: 600,
                 }}
               >
-                Publish Status
+                {t("social.publishStatus")}
               </div>
               <div
                 style={{
@@ -776,7 +785,7 @@ export default function SocialPage() {
                   color: "var(--text-secondary)",
                 }}
               >
-                <span>✅ Published</span>
+                <span>{t("social.statusPublished")}</span>
                 <span>{publishedCount}</span>
               </div>
               <div
@@ -788,7 +797,7 @@ export default function SocialPage() {
                   color: "var(--text-secondary)",
                 }}
               >
-                <span>🕐 Scheduled</span>
+                <span>{t("social.statusScheduled")}</span>
                 <span>{plannedCount}</span>
               </div>
             </div>
@@ -811,7 +820,7 @@ export default function SocialPage() {
                 color: "var(--text-primary)",
               }}
             >
-              📕 Xiaohongshu
+              {t("social.platformXiaohongshu")}
             </h3>
             <div style={{ textAlign: "center", padding: "20px 0" }}>
               <span style={{ fontSize: 36, display: "block", marginBottom: 8 }}>
@@ -823,7 +832,7 @@ export default function SocialPage() {
                   fontSize: 13,
                 }}
               >
-                Coming Soon
+                {t("social.comingSoon")}
               </p>
             </div>
           </div>
@@ -841,7 +850,7 @@ export default function SocialPage() {
             color: "var(--text-muted)",
           }}
         >
-          Last updated: {new Date(data.lastUpdated).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })}
+          {t("social.lastUpdated")} {new Date(data.lastUpdated).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })}
         </p>
       )}
     </div>

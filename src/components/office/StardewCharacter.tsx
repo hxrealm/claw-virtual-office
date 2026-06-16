@@ -1,5 +1,7 @@
 // Stardew Valley style pixel art characters with AI hologram auras
 
+import { useTranslation } from "@/i18n/context";
+
 interface CharacterProps {
   agent: {
     id: string;
@@ -14,6 +16,13 @@ interface CharacterProps {
 }
 
 export function StardewCharacter({ agent, position }: CharacterProps) {
+  const { t } = useTranslation();
+  const tName = (id: string, fallback: string) => {
+    const key = `agent.name.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
+
   // Character appearance based on agent id
   const getCharacterDetails = () => {
     switch (agent.id) {
@@ -360,7 +369,7 @@ export function StardewCharacter({ agent, position }: CharacterProps) {
           fontFamily="var(--font-body)"
           fontWeight="bold"
         >
-          {agent.name}
+          {tName(agent.id, agent.name)}
         </text>
 
         {/* Status dot below name */}

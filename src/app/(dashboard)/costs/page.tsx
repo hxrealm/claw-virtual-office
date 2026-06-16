@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DollarSign, TrendingUp, TrendingDown, AlertTriangle, Calendar, PieChart } from "lucide-react";
+import { useTranslation } from "@/i18n/context";
 import { LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 interface CostData {
@@ -34,6 +35,7 @@ export default function CostsPage() {
   const [costData, setCostData] = useState<CostData | null>(null);
   const [loading, setLoading] = useState(true);
   const [timeframe, setTimeframe] = useState<"7d" | "30d" | "90d">("30d");
+  const { t } = useTranslation();
 
   useEffect(() => {
     fetchCostData();
@@ -60,7 +62,7 @@ export default function CostsPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4" style={{ borderColor: "var(--accent)" }}></div>
-          <p style={{ color: "var(--text-secondary)" }}>Loading cost data...</p>
+          <p style={{ color: "var(--text-secondary)" }}>{t("costs.loading")}</p>
         </div>
       </div>
     );
@@ -71,7 +73,7 @@ export default function CostsPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <DollarSign className="w-16 h-16 mx-auto mb-4" style={{ color: "var(--text-muted)" }} />
-          <p style={{ color: "var(--text-secondary)" }}>Unable to load cost data</p>
+          <p style={{ color: "var(--text-secondary)" }}>{t("costs.unableToLoad")}</p>
         </div>
       </div>
     );
@@ -94,10 +96,10 @@ export default function CostsPage() {
               color: "var(--text-primary)",
             }}
           >
-            Cost Analysis
+            {t("costs.title")}
           </h1>
           <p style={{ color: "var(--text-secondary)" }}>
-            Token usage and cost tracking across all agents
+            {t("costs.tokenUsage")}
           </p>
         </div>
 
@@ -113,7 +115,7 @@ export default function CostsPage() {
                 color: timeframe === tf ? "white" : "var(--text-secondary)",
               }}
             >
-              {tf === "7d" ? "7 days" : tf === "30d" ? "30 days" : "90 days"}
+              {tf === "7d" ? t("costs.days7") : tf === "30d" ? t("costs.days30") : t("costs.days90")}
             </button>
           ))}
         </div>
@@ -123,7 +125,7 @@ export default function CostsPage() {
       {costData.note && (
         <div className="flex items-center gap-3 p-4 rounded-xl" style={{ backgroundColor: "rgba(10,132,255,0.1)", border: "1px solid rgba(10,132,255,0.3)" }}>
           <span style={{ fontSize: 20 }}>💡</span>
-          <p className="text-sm" style={{ color: "var(--accent)" }}>{costData.note}</p>
+          <p className="text-sm" style={{ color: "var(--accent)" }}>{t("costs.estimatedNote")}</p>
         </div>
       )}
 
@@ -132,7 +134,7 @@ export default function CostsPage() {
         {/* Today */}
         <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Today</span>
+            <span className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("costs.today")}</span>
             {todayChange !== 0 && isFinite(todayChange) && (
               <div className="flex items-center gap-1">
                 {todayChange > 0 ? (
@@ -153,14 +155,14 @@ export default function CostsPage() {
             ${(costData.today ?? 0).toFixed(2)}
           </div>
           <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-            vs ${(costData.yesterday ?? 0).toFixed(2)} yesterday
+            {t("costs.yesterdayVs", { amount: `$${(costData.yesterday ?? 0).toFixed(2)}` })}
           </p>
         </div>
 
         {/* This Month */}
         <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm" style={{ color: "var(--text-secondary)" }}>This Month</span>
+            <span className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("costs.thisMonth")}</span>
             {monthChange !== 0 && isFinite(monthChange) && (
               <div className="flex items-center gap-1">
                 {monthChange > 0 ? (
@@ -181,27 +183,27 @@ export default function CostsPage() {
             ${(costData.thisMonth ?? 0).toFixed(2)}
           </div>
           <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-            vs ${(costData.lastMonth ?? 0).toFixed(2)} last month
+            {t("costs.lastMonthVs", { amount: `$${(costData.lastMonth ?? 0).toFixed(2)}` })}
           </p>
         </div>
 
         {/* Projected */}
         <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Projected Monthly</span>
+            <span className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("costs.projected")}</span>
           </div>
           <div className="text-3xl font-bold" style={{ color: "var(--warning)" }}>
             ${(costData.projected ?? 0).toFixed(2)}
           </div>
           <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-            Based on current pace
+            {t("costs.basedOnPace")}
           </p>
         </div>
 
         {/* Budget */}
         <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Budget</span>
+            <span className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("costs.budget")}</span>
             {budgetPercent > 80 && (
               <AlertTriangle className="w-4 h-4" style={{ color: "var(--error)" }} />
             )}
@@ -226,7 +228,7 @@ export default function CostsPage() {
         {/* Daily Trend */}
         <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
           <h3 className="text-lg font-semibold mb-4" style={{ color: "var(--text-primary)" }}>
-            Daily Cost Trend
+            {t("costs.dailyCostTrend")}
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={costData.daily}>
@@ -241,7 +243,7 @@ export default function CostsPage() {
                 }}
               />
               <Legend />
-              <Line type="monotone" dataKey="cost" stroke="var(--accent)" strokeWidth={2} name="Cost ($)" />
+              <Line type="monotone" dataKey="cost" stroke="var(--accent)" strokeWidth={2} name={t("costs.costWithUnit")} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -249,7 +251,7 @@ export default function CostsPage() {
         {/* Cost by Agent */}
         <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
           <h3 className="text-lg font-semibold mb-4" style={{ color: "var(--text-primary)" }}>
-            Cost by Agent
+            {t("costs.costByAgent")}
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={costData.byAgent}>
@@ -263,7 +265,7 @@ export default function CostsPage() {
                   borderRadius: "8px",
                 }}
               />
-              <Bar dataKey="cost" fill="var(--accent)" name="Cost ($)" />
+              <Bar dataKey="cost" fill="var(--accent)" name={t("costs.costWithUnit")} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -271,7 +273,7 @@ export default function CostsPage() {
         {/* Cost by Model */}
         <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
           <h3 className="text-lg font-semibold mb-4" style={{ color: "var(--text-primary)" }}>
-            Cost by Model
+            {t("costs.costByModel")}
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <RePieChart>
@@ -302,7 +304,7 @@ export default function CostsPage() {
         {/* Token Usage */}
         <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
           <h3 className="text-lg font-semibold mb-4" style={{ color: "var(--text-primary)" }}>
-            Token Usage (Daily)
+            {t("costs.tokenUsageDaily")}
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={costData.daily}>
@@ -317,8 +319,8 @@ export default function CostsPage() {
                 }}
               />
               <Legend />
-              <Bar dataKey="input" stackId="a" fill="#60A5FA" name="Input Tokens" />
-              <Bar dataKey="output" stackId="a" fill="#F59E0B" name="Output Tokens" />
+              <Bar dataKey="input" stackId="a" fill="#60A5FA" name={t("costs.inputTokens")} />
+              <Bar dataKey="output" stackId="a" fill="#F59E0B" name={t("costs.outputTokens")} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -327,17 +329,17 @@ export default function CostsPage() {
       {/* Model Pricing Table */}
       <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
         <h3 className="text-lg font-semibold mb-4" style={{ color: "var(--text-primary)" }}>
-          Model Pricing (per 1M tokens)
+          {t("costs.modelPricing")}
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                <th className="text-left py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>Model</th>
-                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>Input</th>
-                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>Output</th>
-                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>Cache Read</th>
-                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>Cache Write</th>
+                <th className="text-left py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("costs.model")}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("costs.input")}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("costs.output")}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("costs.cacheRead")}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("costs.cacheWrite")}</th>
               </tr>
             </thead>
             <tbody>
@@ -360,16 +362,16 @@ export default function CostsPage() {
       {/* Detailed table by agent */}
       <div className="p-6 rounded-xl" style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}>
         <h3 className="text-lg font-semibold mb-4" style={{ color: "var(--text-primary)" }}>
-          Detailed Breakdown by Agent
+          {t("costs.detailedBreakdown")}
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                <th className="text-left py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>Agent</th>
-                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>Tokens</th>
-                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>Cost</th>
-                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>% of Total</th>
+                <th className="text-left py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("costs.agent")}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("costs.tokens")}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("costs.cost")}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("costs.percentOfTotal")}</th>
               </tr>
             </thead>
             <tbody>

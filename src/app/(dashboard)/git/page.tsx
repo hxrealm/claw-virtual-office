@@ -6,6 +6,7 @@ import {
   AlertCircle, CheckCircle, Terminal, X, Loader2, FolderGit2,
 } from "lucide-react";
 import { format } from "date-fns";
+import { useTranslation } from "@/i18n/context";
 
 interface CommitInfo {
   hash: string;
@@ -38,6 +39,7 @@ export default function GitPage() {
   const [repos, setRepos] = useState<RepoStatus[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const { t } = useTranslation();
   const [outputModal, setOutputModal] = useState<OutputModal | null>(null);
   const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({});
 
@@ -75,9 +77,9 @@ export default function GitPage() {
         body: JSON.stringify({ repo: repo.path, action }),
       });
       const data = await res.json();
-      setOutputModal({ title: `${repo.name}: git ${action}`, content: data.output || data.error || "No output", loading: false });
+      setOutputModal({ title: `${repo.name}: git ${action}`, content: data.output || data.error || t("git.noOutput"), loading: false });
     } catch {
-      setOutputModal({ title: `${repo.name}: git ${action}`, content: "Request failed", loading: false });
+      setOutputModal({ title: `${repo.name}: git ${action}`, content: t("git.requestFailed"), loading: false });
     } finally {
       setActionLoading((prev) => ({ ...prev, [key]: false }));
     }
@@ -92,10 +94,10 @@ export default function GitPage() {
       <div className="flex items-start justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold mb-2" style={{ fontFamily: "var(--font-heading)", color: "var(--text-primary)" }}>
-            Git Dashboard
+            {t("git.title")}
           </h1>
           <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>
-            {repos.length} repositories · {dirtyRepos.length} with changes
+            {t("git.reposSummary", { total: String(repos.length), dirty: String(dirtyRepos.length) })}
           </p>
         </div>
         <button
@@ -109,7 +111,7 @@ export default function GitPage() {
           }}
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
-          Refresh
+          {t("git.refresh")}
         </button>
       </div>
 
@@ -120,7 +122,7 @@ export default function GitPage() {
       ) : repos.length === 0 ? (
         <div style={{ textAlign: "center", padding: "3rem", color: "var(--text-muted)" }}>
           <FolderGit2 className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <p>No Git repositories found in workspace</p>
+          <p>{t("git.noRepos")}</p>
         </div>
       ) : (
         <div className="space-y-4">

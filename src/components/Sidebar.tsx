@@ -26,33 +26,32 @@ import {
   Calendar,
   Megaphone,
 } from "lucide-react";
-import { getAgentDisplayName } from "@/config/branding";
-
-const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/calendar", label: "Calendar", icon: Calendar },
-  { href: "/social", label: "Social Media", icon: Megaphone },
-
-  { href: "/office", label: "🏢 Company", icon: Gamepad2, highlight: true },
-  { href: "/actions", label: "Quick Actions", icon: Zap },
-  { href: "/terminal", label: "Terminal", icon: SquareTerminal },
-  { href: "/git", label: "Git", icon: GitFork },
-  { href: "/workflows", label: "Workflows", icon: Workflow },
-  { href: "/memory", label: "Memory", icon: Brain },
-  { href: "/files", label: "Files", icon: FolderOpen },
-  { href: "/cron", label: "Cron Jobs", icon: Timer },
-
-  { href: "/search", label: "Search", icon: Search },
-  { href: "/reports", label: "Reports", icon: FileBarChart },
-  { href: "/skills", label: "Skills", icon: Puzzle },
-  { href: "/about", label: getAgentDisplayName(), icon: User },
-];
+import { useTranslation } from "@/i18n/context";
 
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const { t } = useTranslation();
+
+  const navItems = [
+    { href: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
+    { href: "/calendar", label: t("nav.calendar"), icon: Calendar },
+    { href: "/social", label: t("nav.social"), icon: Megaphone },
+    { href: "/office", label: t("nav.company"), icon: Gamepad2, highlight: true },
+    { href: "/actions", label: t("nav.quickActions"), icon: Zap },
+    { href: "/terminal", label: t("nav.terminal"), icon: SquareTerminal },
+    { href: "/git", label: t("nav.git"), icon: GitFork },
+    { href: "/workflows", label: t("nav.workflows"), icon: Workflow },
+    { href: "/memory", label: t("nav.memory"), icon: Brain },
+    { href: "/files", label: t("nav.files"), icon: FolderOpen },
+    { href: "/cron", label: t("nav.cron"), icon: Timer },
+    { href: "/search", label: t("nav.search"), icon: Search },
+    { href: "/reports", label: t("nav.reports"), icon: FileBarChart },
+    { href: "/skills", label: t("nav.skills"), icon: Puzzle },
+    { href: "/about", label: t("nav.about"), icon: User },
+  ];
 
   // Check if mobile on mount and resize
   useEffect(() => {
@@ -62,7 +61,7 @@ export function Sidebar() {
         setIsOpen(false);
       }
     };
-    
+
     checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
@@ -204,7 +203,7 @@ export function Sidebar() {
               letterSpacing: "-0.5px",
             }}
           >
-            Mission Control
+            {t("sidebar.brandName")}
           </h1>
         </div>
 
@@ -277,14 +276,14 @@ export function Sidebar() {
               className="w-5 h-5"
               style={pathname !== "/settings" ? { color: "var(--text-muted)" } : undefined}
             />
-            Settings
+            {t("nav.settings")}
           </Link>
 
           <div
             className="px-4 py-2 text-xs"
             style={{ color: "var(--text-muted)" }}
           >
-            OpenClaw Agent
+            {t("nav.openClawAgent")}
           </div>
 
           <button
@@ -301,7 +300,7 @@ export function Sidebar() {
             }}
           >
             <LogOut className="w-4 h-4" />
-            <span className="text-sm">Log out</span>
+            <span className="text-sm">{t("nav.logOut")}</span>
           </button>
         </div>
       </aside>

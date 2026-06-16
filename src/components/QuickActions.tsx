@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { ChangePasswordModal } from "./ChangePasswordModal";
+import { useTranslation } from "@/i18n/context";
 
 interface QuickActionsProps {
   onActionComplete?: () => void;
@@ -32,6 +33,7 @@ export function QuickActions({ onActionComplete }: QuickActionsProps) {
     type: "success" | "error";
     message: string;
   } | null>(null);
+  const { t } = useTranslation();
 
   const showNotification = (type: "success" | "error", message: string) => {
     setNotification({ type, message });
@@ -40,7 +42,7 @@ export function QuickActions({ onActionComplete }: QuickActionsProps) {
 
   const handleRestartGateway = async () => {
     // Placeholder - would call openclaw gateway restart
-    showNotification("success", "Gateway restart command sent (placeholder)");
+    showNotification("success", t("quickActions.gatewayRestartSent"));
   };
 
   const handleClearActivityLog = async () => {
@@ -54,10 +56,10 @@ export function QuickActions({ onActionComplete }: QuickActionsProps) {
 
       if (!res.ok) throw new Error("Failed to clear logs");
 
-      showNotification("success", "Activity logs cleared");
+      showNotification("success", t("quickActions.logsCleared"));
       onActionComplete?.();
     } catch {
-      showNotification("error", "Failed to clear activity logs");
+      showNotification("error", t("quickActions.failedToClear"));
     } finally {
       setLoadingAction(null);
     }
@@ -65,13 +67,13 @@ export function QuickActions({ onActionComplete }: QuickActionsProps) {
 
   const handleViewLogs = async () => {
     // Placeholder - would open gateway logs
-    showNotification("success", "Opening gateway logs... (placeholder)");
+    showNotification("success", t("quickActions.openingLogs"));
   };
 
   const actions: ActionButton[] = [
     {
       id: "restart",
-      label: "Restart Gateway",
+      label: t("quickActions.restartGateway"),
       icon: RefreshCw,
       color: "blue",
       action: handleRestartGateway,
@@ -79,14 +81,14 @@ export function QuickActions({ onActionComplete }: QuickActionsProps) {
     },
     {
       id: "clear_log",
-      label: "Clear Activity Logs",
+      label: t("quickActions.clearActivityLogs"),
       icon: Trash2,
       color: "yellow",
       action: handleClearActivityLog,
     },
     {
       id: "view_logs",
-      label: "View Gateway Logs",
+      label: t("quickActions.viewGatewayLogs"),
       icon: FileText,
       color: "emerald",
       action: handleViewLogs,
@@ -94,7 +96,7 @@ export function QuickActions({ onActionComplete }: QuickActionsProps) {
     },
     {
       id: "change_password",
-      label: "Change Password",
+      label: t("quickActions.changePassword"),
       icon: Key,
       color: "red",
       action: () => setShowPasswordModal(true),
@@ -112,10 +114,19 @@ export function QuickActions({ onActionComplete }: QuickActionsProps) {
 
   return (
     <>
-      <div className="bg-gray-900 rounded-xl p-6">
-        <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
-          <RefreshCw className="w-5 h-5 text-emerald-400" />
-          Quick Actions
+      <div
+        className="rounded-xl p-6"
+        style={{
+          backgroundColor: "var(--card)",
+          border: "1px solid var(--border)",
+        }}
+      >
+        <h2
+          className="text-xl font-semibold mb-6 flex items-center gap-2"
+          style={{ color: "var(--text-primary)", fontFamily: "var(--font-heading)" }}
+        >
+          <RefreshCw className="w-5 h-5" style={{ color: "var(--positive)" }} />
+          {t("quickActions.title")}
         </h2>
 
         {/* Notification */}
@@ -157,7 +168,7 @@ export function QuickActions({ onActionComplete }: QuickActionsProps) {
                 )}
                 <span className="font-medium">{action.label}</span>
                 {action.placeholder && (
-                  <span className="text-xs opacity-50">(placeholder)</span>
+                  <span className="text-xs opacity-50">{t("quickActions.placeholder")}</span>
                 )}
               </button>
             );
@@ -169,7 +180,7 @@ export function QuickActions({ onActionComplete }: QuickActionsProps) {
         isOpen={showPasswordModal}
         onClose={() => setShowPasswordModal(false)}
         onSuccess={() => {
-          showNotification("success", "Password changed successfully");
+          showNotification("success", t("quickActions.passwordChanged"));
           setShowPasswordModal(false);
         }}
       />

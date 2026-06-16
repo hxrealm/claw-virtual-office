@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Terminal, Send, Trash2, Copy, ChevronRight } from "lucide-react";
+import { useTranslation } from "@/i18n/context";
 
 interface HistoryEntry {
   command: string;
@@ -30,6 +31,7 @@ export default function TerminalPage() {
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
+  const { t } = useTranslation();
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [cmdHistoryIdx, setCmdHistoryIdx] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -120,18 +122,18 @@ export default function TerminalPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "1.75rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "0.125rem" }}>
-              Browser Terminal
+              {t("terminal.title")}
             </h1>
             <p style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>
-              Read-only commands only (ls, cat, df, ps, git status, etc.)
+              {t("terminal.readOnly")}
             </p>
           </div>
           <div style={{ display: "flex", gap: "0.5rem" }}>
             <button onClick={copyAll} style={{ padding: "0.375rem 0.75rem", borderRadius: "0.5rem", background: "var(--card)", border: "1px solid var(--border)", cursor: "pointer", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "0.375rem", fontSize: "0.8rem" }}>
-              <Copy className="w-3.5 h-3.5" /> Copy
+              <Copy className="w-3.5 h-3.5" /> {t("terminal.copy")}
             </button>
             <button onClick={clearHistory} style={{ padding: "0.375rem 0.75rem", borderRadius: "0.5rem", background: "var(--card)", border: "1px solid var(--border)", cursor: "pointer", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "0.375rem", fontSize: "0.8rem" }}>
-              <Trash2 className="w-3.5 h-3.5" /> Clear
+              <Trash2 className="w-3.5 h-3.5" /> {t("terminal.clear")}
             </button>
           </div>
         </div>

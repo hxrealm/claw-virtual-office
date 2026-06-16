@@ -11,6 +11,8 @@ import fs from "fs";
 
 const execAsync = promisify(exec);
 
+const CLI = process.env.OPENCLAW_BIN || "openclaw";
+
 export interface SessionData {
   agentId: string;
   sessionKey: string;
@@ -44,7 +46,7 @@ export interface UsageSnapshot {
  */
 export async function getOpenClawStatus(): Promise<any> {
   try {
-    const { stdout } = await execAsync("openclaw status --json");
+    const { stdout } = await execAsync(`${CLI} status --json`);
     return JSON.parse(stdout);
   } catch (error) {
     console.error("Error getting OpenClaw status:", error);

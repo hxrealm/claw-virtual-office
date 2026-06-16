@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { List, Grid3X3 } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FileBrowser } from "@/components/FileBrowser";
+import { useTranslation } from "@/i18n/context";
 
 interface Workspace {
   id: string;
@@ -18,6 +19,15 @@ export default function FilesPage() {
   const [selectedWorkspace, setSelectedWorkspace] = useState<string | null>(null);
   const [currentPath, setCurrentPath] = useState("");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+
+  const { t } = useTranslation();
+
+  const tAgentName = (workspaceId: string, fallback: string) => {
+    const agentId = workspaceId === 'workspace' ? 'main' : workspaceId.replace('workspace-', '');
+    const key = `agent.name.${agentId}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
 
   useEffect(() => {
     fetch("/api/files/workspaces")
@@ -52,10 +62,10 @@ export default function FilesPage() {
             marginBottom: "4px",
           }}
         >
-          File Browser
+          {t("files.title")}
         </h1>
         <p style={{ fontFamily: "var(--font-body)", fontSize: "13px", color: "var(--text-secondary)" }}>
-          Browse agent workspaces and files
+          {t("files.browseWorkspaces")}
         </p>
       </div>
 
@@ -89,7 +99,7 @@ export default function FilesPage() {
               textTransform: "uppercase",
             }}
           >
-            Workspaces
+            {t("files.workspaces")}
           </p>
 
           {workspaces.map((workspace) => {
@@ -131,7 +141,7 @@ export default function FilesPage() {
                       textOverflow: "ellipsis",
                     }}
                   >
-                    {workspace.name}
+                    {tAgentName(workspace.id, workspace.name)}
                   </div>
                   {workspace.agentName && (
                     <div

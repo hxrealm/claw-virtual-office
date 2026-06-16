@@ -5,6 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Text, Box } from '@react-three/drei';
 import type { Mesh } from 'three';
 import type { AgentConfig, AgentState } from './agentsConfig';
+import { useTranslation } from "@/i18n/context";
 import VoxelChair from './VoxelChair';
 import VoxelKeyboard from './VoxelKeyboard';
 import VoxelMacMini from './VoxelMacMini';
@@ -21,6 +22,19 @@ export default function AgentDesk({ agent, state, onClick, isSelected }: AgentDe
   const monitorRef = useRef<Mesh>(null);
   const [hovered, setHovered] = useState(false);
   const { invalidate } = useThree();
+  const { t } = useTranslation();
+
+  const tName = (id: string, fallback: string) => {
+    const key = `agent.name.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
+
+  const tRole = (id: string, fallback: string) => {
+    const key = `agent.role.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
 
   const status = state?.status ?? 'idle';
   const isMain = agent.isMain === true;
@@ -40,7 +54,7 @@ export default function AgentDesk({ agent, state, onClick, isSelected }: AgentDe
       case 'thinking': return '#3b82f6';
       case 'error': return '#ef4444';
       case 'idle':
-      default: return '#6b7280';
+      default: return '#9E9A94';
     }
   };
 
@@ -50,14 +64,14 @@ export default function AgentDesk({ agent, state, onClick, isSelected }: AgentDe
       case 'thinking': return '#1e40af';
       case 'error': return '#991b1b';
       case 'idle':
-      default: return '#374151';
+      default: return '#7A7670';
     }
   };
 
   // Main agent gets special high-visibility colors
-  const deskColor = isMain ? '#8B0000' : '#8B4513';
-  const chairColor = isMain ? '#4A0000' : '#1f2937';
-  const monitorBorderColor = isMain ? '#FF4444' : '#2d2d2d';
+  const deskColor = isMain ? '#D4C5C0' : '#E8E4E0';
+  const chairColor = isMain ? '#B8AFA8' : '#C5C0BA';
+  const monitorBorderColor = isMain ? '#9E9088' : '#8A8680';
   const nameFontSize = isMain ? 0.22 : 0.15;
 
   return (
@@ -119,13 +133,13 @@ export default function AgentDesk({ agent, state, onClick, isSelected }: AgentDe
       <Text
         position={[0, 2.5, 0]}
         fontSize={nameFontSize}
-        color="white"
+        color="#333333"
         anchorX="center"
         anchorY="middle"
         outlineWidth={0.01}
-        outlineColor="#000000"
+        outlineColor="#999999"
       >
-        {agent.emoji} {agent.name}
+        {tName(agent.id, agent.name)}
       </Text>
 
       {/* Status indicator */}
@@ -149,7 +163,7 @@ export default function AgentDesk({ agent, state, onClick, isSelected }: AgentDe
             position={[x, 0.35, z]}
             castShadow
           >
-            <meshStandardMaterial color="#5d4037" />
+            <meshStandardMaterial color="#BFBAB4" />
           </Box>
         ))
       )}

@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { SectionHeader, MetricCard } from "@/components/TenacitOS";
+import { useTranslation } from "@/i18n/context";
 
 interface Skill {
   id: string;
@@ -36,6 +37,7 @@ export default function SkillsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterSource, setFilterSource] = useState<"all" | "workspace" | "system">("all");
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     fetch("/api/skills")
@@ -94,7 +96,7 @@ export default function SkillsPage() {
             marginBottom: "4px",
           }}
         >
-          Skills Manager
+          {t("skills.title")}
         </h1>
         <p
           style={{
@@ -103,7 +105,7 @@ export default function SkillsPage() {
             color: "var(--text-secondary)",
           }}
         >
-          Skills disponibles en el sistema OpenClaw
+          {t("skills.subtitle")}
         </p>
       </div>
 
@@ -116,17 +118,17 @@ export default function SkillsPage() {
           marginBottom: "24px",
         }}
       >
-        <MetricCard icon={Puzzle} value={skills.length} label="Total Skills" />
+        <MetricCard icon={Puzzle} value={skills.length} label={t("skills.totalSkills")} />
         <MetricCard
           icon={FolderOpen}
           value={workspaceCount}
-          label="Workspace Skills"
+          label={t("skills.workspaceSkills")}
           changeColor="positive"
         />
         <MetricCard
           icon={Package}
           value={systemCount}
-          label="System Skills"
+          label={t("skills.systemSkills")}
           changeColor="secondary"
         />
       </div>
@@ -155,7 +157,7 @@ export default function SkillsPage() {
           />
           <input
             type="text"
-            placeholder="Buscar skills..."
+            placeholder={t("skills.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
@@ -191,7 +193,7 @@ export default function SkillsPage() {
               transition: "all 150ms ease",
             }}
           >
-            Todas ({skills.length})
+            {t("skills.allSources")} ({skills.length})
           </button>
           <button
             onClick={() => setFilterSource("workspace")}
@@ -208,7 +210,7 @@ export default function SkillsPage() {
               transition: "all 150ms ease",
             }}
           >
-            Workspace ({workspaceCount})
+            {t("skills.workspace")} ({workspaceCount})
           </button>
           <button
             onClick={() => setFilterSource("system")}
@@ -225,7 +227,7 @@ export default function SkillsPage() {
               transition: "all 150ms ease",
             }}
           >
-            System ({systemCount})
+            {t("skills.system")} ({systemCount})
           </button>
         </div>
       </div>
@@ -248,14 +250,14 @@ export default function SkillsPage() {
               margin: "0 auto 16px",
             }}
           />
-          <p style={{ color: "var(--text-secondary)" }}>No se encontraron skills</p>
+          <p style={{ color: "var(--text-secondary)" }}>{t("skills.noSkillsFound")}</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
           {/* Workspace Skills */}
           {workspaceSkills.length > 0 && (filterSource === "all" || filterSource === "workspace") && (
             <div>
-              <SectionHeader label="WORKSPACE SKILLS" />
+              <SectionHeader label={t("skills.workspaceSkillsHeader")} />
               <div
                 style={{
                   display: "grid",
@@ -274,7 +276,7 @@ export default function SkillsPage() {
           {/* System Skills */}
           {systemSkills.length > 0 && (filterSource === "all" || filterSource === "system") && (
             <div>
-              <SectionHeader label="SYSTEM SKILLS" />
+              <SectionHeader label={t("skills.systemSkillsHeader")} />
               <div
                 style={{
                   display: "grid",
@@ -300,6 +302,7 @@ export default function SkillsPage() {
 
 // Skill Card Component
 function SkillCard({ skill, onClick }: { skill: Skill; onClick: () => void }) {
+  const { t } = useTranslation();
   return (
     <div
       style={{
@@ -412,7 +415,7 @@ function SkillCard({ skill, onClick }: { skill: Skill; onClick: () => void }) {
               color: "var(--text-muted)",
             }}
           >
-            {skill.fileCount} files
+            {skill.fileCount} {t("skills.files")}
           </span>
         </div>
         {skill.homepage && (
@@ -425,6 +428,7 @@ function SkillCard({ skill, onClick }: { skill: Skill; onClick: () => void }) {
 
 // Skill Detail Modal Component
 function SkillDetailModal({ skill, onClose }: { skill: Skill; onClose: () => void }) {
+  const { t } = useTranslation();
   return (
     <div
       style={{
@@ -502,7 +506,7 @@ function SkillDetailModal({ skill, onClose }: { skill: Skill; onClose: () => voi
               </p>
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 <div className="badge-positive">{skill.source}</div>
-                <div className="badge-info">{skill.fileCount} archivos</div>
+                <div className="badge-info">{skill.fileCount} {t("skills.files")}</div>
                 {skill.agents && skill.agents.length > 0 && skill.agents.map((agent) => (
                   <div
                     key={agent}
@@ -535,7 +539,7 @@ function SkillDetailModal({ skill, onClose }: { skill: Skill; onClose: () => voi
                       textDecoration: "none",
                     }}
                   >
-                    Homepage <ExternalLink style={{ width: "12px", height: "12px" }} />
+                    {t("skills.homepage")} <ExternalLink style={{ width: "12px", height: "12px" }} />
                   </a>
                 )}
               </div>
@@ -554,7 +558,7 @@ function SkillDetailModal({ skill, onClose }: { skill: Skill; onClose: () => voi
               marginBottom: "12px",
             }}
           >
-            Archivos ({skill.files.length})
+            {t("skills.files")} ({skill.files.length})
           </h3>
           <div
             style={{

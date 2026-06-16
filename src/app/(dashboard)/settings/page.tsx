@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Settings, RefreshCw } from "lucide-react";
+import { Settings, RefreshCw, Globe, Sun, Moon } from "lucide-react";
+import { useTheme } from '@/app/ThemeProvider';
 import { SystemInfo } from "@/components/SystemInfo";
 import { IntegrationStatus } from "@/components/IntegrationStatus";
 import { QuickActions } from "@/components/QuickActions";
+import { useTranslation } from "@/i18n/context";
 
 interface SystemData {
   agent: {
@@ -40,6 +42,8 @@ export default function SettingsPage() {
   const [systemData, setSystemData] = useState<SystemData | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
+  const { t, language, toggleLanguage, locale } = useTranslation();
+  const { theme, toggleTheme } = useTheme();
 
   const fetchSystemData = async () => {
     try {
@@ -70,15 +74,15 @@ export default function SettingsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 md:mb-8">
         <div>
-          <h1 
+          <h1
             className="text-2xl md:text-3xl font-bold mb-1 md:mb-2 flex items-center gap-2 md:gap-3"
             style={{ color: "var(--text-primary)", fontFamily: "var(--font-heading)" }}
           >
             <Settings className="w-6 h-6 md:w-8 md:h-8" style={{ color: "var(--accent)" }} />
-            Settings
+            {t("settings.title")}
           </h1>
           <p className="text-sm md:text-base" style={{ color: "var(--text-secondary)" }}>
-            System status, integrations, and configuration
+            {t("settings.description")}
           </p>
         </div>
 
@@ -86,23 +90,102 @@ export default function SettingsPage() {
           onClick={handleRefresh}
           disabled={loading}
           className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition-colors disabled:opacity-50 w-full sm:w-auto"
-          style={{ 
-            backgroundColor: "var(--card)", 
+          style={{
+            backgroundColor: "var(--card)",
             color: "var(--text-secondary)",
             border: "1px solid var(--border)"
           }}
         >
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          Refresh
+          {t("settings.refresh")}
         </button>
       </div>
 
       {/* Last Refresh Time */}
       {lastRefresh && (
         <div className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>
-          Last updated: {lastRefresh.toLocaleTimeString()}
+          {t("settings.lastUpdated")} {lastRefresh.toLocaleTimeString(locale)}
         </div>
       )}
+
+      {/* Language Switcher */}
+      <div className="mb-6">
+        <div
+          className="rounded-xl p-5"
+          style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Globe className="w-5 h-5" style={{ color: "var(--accent)" }} />
+              <div>
+                <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)", fontFamily: "var(--font-heading)" }}>
+                  {t("settings.language")}
+                </h3>
+                <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
+                  {language === "en" ? "English" : "中文（简体）"}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-all hover:opacity-90 active:scale-95"
+              style={{
+                backgroundColor: "var(--accent)",
+                color: "white",
+              }}
+            >
+              <Globe className="w-4 h-4" />
+              {language === "en" ? t("settings.switchToZh") : t("settings.switchToEn")}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Theme Switcher */}
+      <div className="mb-6">
+        <div
+          className="rounded-xl p-5"
+          style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              {theme === "dark" ? (
+                <Moon className="w-5 h-5" style={{ color: "var(--accent)" }} />
+              ) : (
+                <Sun className="w-5 h-5" style={{ color: "var(--accent)" }} />
+              )}
+              <div>
+                <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)", fontFamily: "var(--font-heading)" }}>
+                  {t("settings.theme")}
+                </h3>
+                <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
+                  {theme === "dark" ? t("settings.themeDark") : t("settings.themeLight")}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={toggleTheme}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-all hover:opacity-90 active:scale-95"
+              style={{
+                backgroundColor: "var(--accent)",
+                color: "white",
+              }}
+            >
+              {theme === "dark" ? (
+                <>
+                  <Sun className="w-4 h-4" />
+                  {t("settings.switchToLight")}
+                </>
+              ) : (
+                <>
+                  <Moon className="w-4 h-4" />
+                  {t("settings.switchToDark")}
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
@@ -123,16 +206,17 @@ export default function SettingsPage() {
       </div>
 
       {/* Footer Info */}
-      <div 
+      <div
         className="mt-6 md:mt-8 p-3 md:p-4 rounded-xl"
-        style={{ 
-          backgroundColor: "rgba(26, 26, 26, 0.5)", 
-          border: "1px solid var(--border)" 
+        style={{
+          backgroundColor: "var(--settings-footer-bg)",
+          border: "1px solid var(--border)",
+          backdropFilter: "blur(12px)",
         }}
       >
         <div className="flex items-center justify-between text-sm" style={{ color: "var(--text-muted)" }}>
-          <span>Mission Control v1.0.0</span>
-          <span>OpenClaw Agent Dashboard</span>
+          <span>{t("settings.footerLeft")}</span>
+          <span>{t("settings.footerRight")}</span>
         </div>
       </div>
     </div>

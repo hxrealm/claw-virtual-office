@@ -1,6 +1,8 @@
 'use client';
 
 import type { AgentConfig, AgentState } from './agentsConfig';
+import { useTranslation } from "@/i18n/context";
+import AgentAvatarIcon from './AgentAvatarIcon';
 
 interface AgentListPanelProps {
   agents: AgentConfig[];
@@ -10,6 +12,14 @@ interface AgentListPanelProps {
 }
 
 export default function AgentListPanel({ agents, agentStates, selectedAgent, onSelectAgent }: AgentListPanelProps) {
+  const { t } = useTranslation();
+
+  const tName = (id: string, fallback: string) => {
+    const key = `agent.name.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
+
   const getStatusDot = (status: string) => {
     switch (status) {
       case 'working': return 'bg-yellow-400 animate-pulse';
@@ -24,12 +34,27 @@ export default function AgentListPanel({ agents, agentStates, selectedAgent, onS
   return (
     <div className="absolute top-0 left-0 z-10 w-40 h-full flex flex-col">
       {/* Header */}
-      <div className="bg-black/40 backdrop-blur-xl border-b border-white/[0.06] px-3 py-3">
-        <span className="text-sm font-bold text-white">Agents</span>
+      <div
+        className="border-b px-3 py-3"
+        style={{
+          backgroundColor: 'var(--office-panel-bg, rgba(0,0,0,0.4))',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          borderColor: 'var(--office-panel-border, rgba(255,255,255,0.06))',
+        }}
+      >
+        <span className="text-sm font-bold" style={{ color: 'var(--office-panel-text, white)' }}>{t("office.agents")}</span>
       </div>
 
       {/* Agent list */}
-      <div className="bg-black/40 backdrop-blur-xl flex-1 overflow-y-auto">
+      <div
+        className="flex-1 overflow-y-auto"
+        style={{
+          backgroundColor: 'var(--office-panel-bg, rgba(0,0,0,0.4))',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+        }}
+      >
         {agents.map((agent) => {
           const state = agentStates[agent.id];
           const status = state?.status || 'idle';
@@ -39,18 +64,23 @@ export default function AgentListPanel({ agents, agentStates, selectedAgent, onS
             <button
               key={agent.id}
               onClick={() => onSelectAgent(agent.id)}
-              className={`
-                w-full flex items-center gap-2 px-3 py-2 text-left transition-all
-                hover:bg-white/10
-                ${isSelected ? 'bg-white/15' : ''}
-              `}
+              className="w-full flex items-center gap-2 px-3 py-2 text-left transition-all"
+              style={{
+                backgroundColor: isSelected ? 'var(--office-panel-active)' : 'transparent',
+              }}
+              onMouseEnter={(e) => {
+                if (!isSelected) e.currentTarget.style.backgroundColor = 'var(--office-panel-hover)';
+              }}
+              onMouseLeave={(e) => {
+                if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent';
+              }}
             >
-              {/* Emoji */}
-              <span className="text-sm">{agent.emoji}</span>
+              {/* Avatar */}
+              <AgentAvatarIcon agent={agent} size="sm" />
 
               {/* Name */}
-              <span className="text-xs text-gray-300 truncate flex-1">
-                {agent.name.replace(agent.emoji + ' ', '')}
+              <span className="text-xs truncate flex-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>
+                {tName(agent.id, agent.name.replace(agent.emoji + ' ', ''))}
               </span>
 
               {/* Status dot (right side) */}

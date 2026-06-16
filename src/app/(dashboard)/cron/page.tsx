@@ -13,15 +13,10 @@ import {
 } from "lucide-react";
 import { CronJobCard, type CronJob } from "@/components/CronJobCard";
 import { CronWeeklyTimeline } from "@/components/CronWeeklyTimeline";
+import { useTranslation } from "@/i18n/context";
 
 type ViewMode = "list" | "timeline";
 type SortMode = "updated-desc" | "next-run-asc" | "last-run-desc";
-
-const SORT_LABELS: Record<SortMode, string> = {
-  "updated-desc": "Latest updated first",
-  "next-run-asc": "Next run soonest first",
-  "last-run-desc": "Last run most recent first",
-};
 
 function getSortableNumber(value?: number | null): number | null {
   return typeof value === "number" && !Number.isNaN(value) ? value : null;
@@ -130,18 +125,26 @@ export default function CronJobsPage() {
   const [sortMode, setSortMode] = useState<SortMode>("updated-desc");
   const [runToast, setRunToast] = useState<{ id: string; status: "success" | "error"; name: string; skipped?: boolean } | null>(null);
 
+  const { t } = useTranslation();
+
+  const SORT_LABELS: Record<SortMode, string> = {
+    "updated-desc": t("cron.sortUpdated"),
+    "next-run-asc": t("cron.sortNextRun"),
+    "last-run-desc": t("cron.sortLastRun"),
+  };
+
   const fetchJobs = useCallback(async () => {
     try {
       setError(null);
       const res = await fetch("/api/cron");
       if (!res.ok) {
         const errData = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(errData.error || "Failed to fetch scheduled tasks");
+        throw new Error(errData.error || t("cron.failedToFetch"));
       }
       const data = (await res.json()) as CronJob[];
       setJobs(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      setError(err instanceof Error ? err.message : t("cron.errorOccurred"));
     } finally {
       setIsLoading(false);
     }
@@ -166,7 +169,7 @@ export default function CronJobsPage() {
       );
     } catch (err) {
       console.error("Toggle error:", err);
-      setError("Failed to update job status");
+      setError(t("cron.updateFailed"));
     }
   };
 
@@ -183,7 +186,7 @@ export default function CronJobsPage() {
       setDeleteConfirm(null);
     } catch (err) {
       console.error("Delete error:", err);
-      setError("Failed to delete job");
+      setError(t("cron.deleteFailed"));
     }
   };
 
@@ -211,7 +214,8 @@ export default function CronJobsPage() {
     } catch (err) {
       console.error("Run error:", err);
       setRunToast({ id, status: "error", name: job?.name || id });
-      setError(err instanceof Error ? err.message : "Failed to trigger job");
+      const errMsg = err instanceof Error ? err.message : "";
+      setError(errMsg.includes("ENOENT") || errMsg.includes("CLI binary") ? t("cron.cliNotFound") : (errMsg || t("cron.triggerFailed")));
       window.setTimeout(() => setRunToast(null), 4000);
     }
   };
@@ -279,10 +283,10 @@ export default function CronJobsPage() {
                 fontFamily: "var(--font-heading)",
               }}
             >
-              Scheduled Tasks
+              {t("cron.pageTitle")}
             </h1>
             <p className="text-sm md:text-base" style={{ color: "var(--text-secondary)" }}>
-              View tasks, next run times, recent results, and issues at a glance.
+              {t("cron.pageSubtitle")}
             </p>
           </div>
 
@@ -313,7 +317,7 @@ export default function CronJobsPage() {
                 }}
               >
                 <List className="w-3.5 h-3.5" />
-                List
+                {t("cron.list")}
               </button>
               <button
                 onClick={() => setViewMode("timeline")}
@@ -332,7 +336,7 @@ export default function CronJobsPage() {
                 }}
               >
                 <CalendarDays className="w-3.5 h-3.5" />
-                Timeline
+                {t("cron.timeline")}
               </button>
             </div>
 
@@ -352,7 +356,7 @@ export default function CronJobsPage() {
                 }}
               >
                 <ArrowDownWideNarrow className="w-4 h-4" />
-                Sort
+                {t("cron.sort")}
                 <select
                   value={sortMode}
                   onChange={(event) => setSortMode(event.target.value as SortMode)}
@@ -394,7 +398,7 @@ export default function CronJobsPage() {
               }}
             >
               <RefreshCw className="w-4 h-4" />
-              Refresh
+              {t("cron.refresh")}
             </button>
           </div>
         </div>
@@ -416,15 +420,15 @@ export default function CronJobsPage() {
               border: "1px solid var(--border)",
             }}
           >
-            Sorted by "{SORT_LABELS[sortMode]}"
+            {t("cron.sortedBy", { sort: SORT_LABELS[sortMode] })}
           </span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-8">
-        <StatCard icon={<Clock className="w-6 h-6" />} value={jobs.length} label="Total Tasks" tone="info" />
-        <StatCard icon={<RefreshCw className="w-6 h-6" />} value={activeJobs} label="Enabled" tone="success" />
-        <StatCard icon={<Bug className="w-6 h-6" />} value={issueJobs} label="Recent Issues" tone="error" />
+        <StatCard icon={<Clock className="w-6 h-6" />} value={jobs.length} label={t("cron.totalTasks")} tone="info" />
+        <StatCard icon={<RefreshCw className="w-6 h-6" />} value={activeJobs} label={t("cron.enabledTasks")} tone="success" />
+        <StatCard icon={<Bug className="w-6 h-6" />} value={issueJobs} label={t("cron.recentIssues")} tone="error" />
       </div>
 
       {issueJobs > 0 && (
@@ -443,7 +447,7 @@ export default function CronJobsPage() {
         >
           <Bug className="w-4 h-4" style={{ color: "var(--error)" }} />
           <span>
-            Currently <strong>{issueJobs}</strong> tasks have recent failures. Red bug indicators are shown in the list.
+            {t("cron.issueWarning", { count: String(issueJobs) })}
           </span>
         </div>
       )}
@@ -467,7 +471,7 @@ export default function CronJobsPage() {
             onClick={() => setError(null)}
             style={{ marginLeft: "auto", color: "var(--error)", background: "none", border: "none", cursor: "pointer" }}
           >
-            Close
+            {t("common.close")}
           </button>
         </div>
       )}
@@ -489,9 +493,9 @@ export default function CronJobsPage() {
         <div style={{ textAlign: "center", padding: "4rem 0" }}>
           <Clock className="w-8 h-8 mx-auto mb-4" style={{ color: "var(--text-muted)" }} />
           <h3 style={{ fontSize: "1.125rem", fontWeight: 600, color: "var(--text-primary)", marginBottom: "0.5rem" }}>
-            No Scheduled Tasks
+            {t("cron.noTasks")}
           </h3>
-          <p style={{ color: "var(--text-secondary)" }}>Tasks will appear here once created via the OpenClaw CLI.</p>
+          <p style={{ color: "var(--text-secondary)" }}>{t("cron.noTasksHint")}</p>
         </div>
       ) : viewMode === "timeline" ? (
         <div
@@ -521,7 +525,7 @@ export default function CronJobsPage() {
                 fontFamily: "var(--font-heading)",
               }}
             >
-              Next 7 Days Timeline
+              {t("cron.timelineTitle")}
             </h2>
             <span
               style={{
@@ -533,7 +537,7 @@ export default function CronJobsPage() {
                 borderRadius: "0.35rem",
               }}
             >
-              All times shown in local timezone
+              {t("cron.timelineSubtitle")}
             </span>
           </div>
           <CronWeeklyTimeline jobs={jobs} />
@@ -566,7 +570,7 @@ export default function CronJobsPage() {
                 >
                   <div style={{ textAlign: "center", padding: "1rem" }}>
                     <p style={{ color: "var(--text-primary)", marginBottom: "1rem" }}>
-                      Delete "{job.name}"?
+                      {t("cron.deleteConfirm", { name: job.name })}
                     </p>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem" }}>
                       <button
@@ -580,7 +584,7 @@ export default function CronJobsPage() {
                           cursor: "pointer",
                         }}
                       >
-                        Cancel
+                        {t("common.cancel")}
                       </button>
                       <button
                         onClick={() => void handleDelete(job.id)}
@@ -594,7 +598,7 @@ export default function CronJobsPage() {
                           fontWeight: 700,
                         }}
                       >
-                        Confirm Delete
+                        {t("cron.confirmDelete")}
                       </button>
                     </div>
                   </div>
@@ -640,9 +644,9 @@ export default function CronJobsPage() {
           />
           {runToast.status === "success"
             ? runToast.skipped
-              ? `✓ "${runToast.name}" triggered successfully, today's scheduled run has been skipped`
-              : `✓ "${runToast.name}" triggered`
-            : `✗ "${runToast.name}" trigger failed`}
+              ? t("cron.triggeredSkipped", { name: runToast.name })
+              : t("cron.triggered", { name: runToast.name })
+            : t("cron.triggerToastFailed", { name: runToast.name })}
         </div>
       )}
 

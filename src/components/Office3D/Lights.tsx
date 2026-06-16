@@ -1,14 +1,18 @@
 'use client';
 
-export default function Lights() {
+import { officeThemes, type OfficeTheme } from './officeTheme';
+
+export default function Lights({ theme }: { theme: OfficeTheme }) {
+  const t = officeThemes[theme];
+
   return (
     <>
-      <ambientLight intensity={0.78} color="#FFF9F1" />
+      <ambientLight intensity={t.ambientLight.intensity} color={t.ambientLight.color} />
 
       <directionalLight
         position={[-8, 14, 10]}
-        intensity={1.18}
-        color="#FFF5E8"
+        intensity={t.directionalLight.intensity}
+        color={t.directionalLight.color}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
@@ -19,14 +23,14 @@ export default function Lights() {
         shadow-camera-bottom={-20}
       />
 
-      <hemisphereLight args={['#FEFCF7', '#C7B398', 0.38]} />
+      <hemisphereLight args={[t.hemisphereLight.sky, t.hemisphereLight.ground, t.hemisphereLight.intensity]} />
 
-      <directionalLight position={[-15, 6, 2]} intensity={0.34} color="#F6FCFF" />
-      <directionalLight position={[15, 6, 2]} intensity={0.28} color="#F2FBFF" />
+      <directionalLight position={[-15, 6, 2]} intensity={t.fillLeft.intensity} color={t.fillLeft.color} />
+      <directionalLight position={[15, 6, 2]} intensity={t.fillRight.intensity} color={t.fillRight.color} />
 
-      <pointLight position={[0, 4.3, -0.5]} intensity={0.26} color="#FFF1D8" distance={11} />
-      <pointLight position={[11.2, 2.8, 7.1]} intensity={0.32} color="#FFEED6" distance={9} />
-      <pointLight position={[-11.0, 3.0, -4.8]} intensity={0.18} color="#F5EEDF" distance={7} />
+      <pointLight position={[0, 4.3, 0.5]} intensity={t.pointCentral.intensity} color={t.pointCentral.color} distance={11} />
+      <pointLight position={[11.5, 2.8, 7.1]} intensity={t.pointBreak.intensity} color={t.pointBreak.color} distance={9} />
+      <pointLight position={[-7.5, 3.0, -2.0]} intensity={t.pointStudy.intensity} color={t.pointStudy.color} distance={7} />
     </>
   );
 }

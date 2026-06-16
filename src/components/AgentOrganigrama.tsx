@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "@/i18n/context";
 
 interface Agent {
   id: string;
@@ -33,6 +34,12 @@ const H_GAP = 40;
 const V_GAP = 80;
 
 export function AgentOrganigrama({ agents }: AgentOrganigramaProps) {
+  const { t } = useTranslation();
+  const tName = (id: string, fallback: string) => {
+    const key = `agent.name.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   if (agents.length === 0) {
@@ -247,7 +254,7 @@ export function AgentOrganigrama({ agents }: AgentOrganigramaProps) {
                 fontWeight={600}
                 fontFamily="var(--font-heading, sans-serif)"
               >
-                {agent.name.length > 14 ? agent.name.slice(0, 13) + "…" : agent.name}
+                {(() => { const n = tName(agent.id, agent.name); return n.length > 14 ? n.slice(0, 13) + "…" : n; })()}
               </text>
 
               {/* Model */}

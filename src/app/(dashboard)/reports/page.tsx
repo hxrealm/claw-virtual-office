@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { FileBarChart, FileText, RefreshCw, Clock, HardDrive } from "lucide-react";
 import { MarkdownPreview } from "@/components/MarkdownPreview";
+import { useTranslation } from "@/i18n/context";
 
 interface Report {
   name: string;
@@ -19,9 +20,9 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale: string): string {
   const d = new Date(iso);
-  return d.toLocaleDateString("es-ES", {
+  return d.toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -34,6 +35,7 @@ export default function ReportsPage() {
   const [reports, setReports] = useState<Report[]>([]);
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [content, setContent] = useState("");
+  const { t, locale } = useTranslation();
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingContent, setIsLoadingContent] = useState(false);
 
@@ -41,7 +43,7 @@ export default function ReportsPage() {
     try {
       setIsLoading(true);
       const res = await fetch("/api/reports");
-      if (!res.ok) throw new Error("Failed to load reports");
+      if (!res.ok) throw new Error(t("reports.failedToLoadList"));
       const data = await res.json();
       setReports(data);
     } catch (err) {
@@ -49,22 +51,22 @@ export default function ReportsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const loadContent = useCallback(async (path: string) => {
     try {
       setIsLoadingContent(true);
       const res = await fetch(`/api/reports?path=${encodeURIComponent(path)}`);
-      if (!res.ok) throw new Error("Failed to load report");
+      if (!res.ok) throw new Error(t("reports.failedToLoadList"));
       const data = await res.json();
       setContent(data.content);
     } catch (err) {
       console.error(err);
-      setContent("# Error\n\nFailed to load report content.");
+      setContent("# Error\n\n" + t("reports.failedToLoad"));
     } finally {
       setIsLoadingContent(false);
     }
-  }, []);
+  }, [t]);
 
   const handleSelect = useCallback(
     (report: Report) => {
@@ -105,10 +107,10 @@ export default function ReportsPage() {
                 fontFamily: "var(--font-heading)",
               }}
             >
-              Reports
+              {t("reports.title")}
             </h1>
             <p className="text-xs md:text-sm hidden sm:block" style={{ color: "var(--text-secondary)" }}>
-              Analytics reports and insights
+              {t("reports.subtitle")}
             </p>
           </div>
         </div>
@@ -116,7 +118,7 @@ export default function ReportsPage() {
           onClick={loadReports}
           className="p-2 rounded-lg transition-colors hover:opacity-80"
           style={{ color: "var(--text-secondary)" }}
-          title="Refresh reports"
+          title={t("common.refresh")}
         >
           <RefreshCw className="w-5 h-5" />
         </button>
@@ -141,17 +143,15 @@ export default function ReportsPage() {
               className="text-sm font-semibold uppercase tracking-wide"
               style={{ color: "var(--text-secondary)" }}
             >
-              {isLoading ? "Loading..." : `${reports.length} Reports`}
+              {isLoading ? t("common.loading") : t("reports.reportsCount", { count: String(reports.length) })}
             </h2>
           </div>
 
           {!isLoading && reports.length === 0 && (
             <div className="p-6 text-center" style={{ color: "var(--text-muted)" }}>
               <FileBarChart className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>No reports found</p>
-              <p className="text-xs mt-1">
-                Reports matching *-analysis-* or *-report-* patterns in memory/ will appear here
-              </p>
+              <p>{t("reports.noReports")}</p>
+              <p className="text-xs mt-1">{t("reports.noReportsHint")}</p>
             </div>
           )}
 
@@ -218,7 +218,7 @@ export default function ReportsPage() {
                     >
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {formatDate(report.modified)}
+                        {formatDate(report.modified, locale)}
                       </span>
                       <span className="flex items-center gap-1">
                         <HardDrive className="w-3 h-3" />
@@ -258,7 +258,7 @@ export default function ReportsPage() {
                 className="flex items-center justify-center h-full"
                 style={{ color: "var(--text-secondary)" }}
               >
-                Loading report...
+                {t("reports.loadingReport")}
               </div>
             ) : (
               <MarkdownPreview content={content} />
@@ -270,7 +270,7 @@ export default function ReportsPage() {
             >
               <div className="text-center">
                 <FileBarChart className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p className="text-lg">Select a report to preview</p>
+                <p className="text-lg">{t("reports.selectReport")}</p>
               </div>
             </div>
           )}

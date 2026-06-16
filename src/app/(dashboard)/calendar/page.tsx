@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw, CheckSquare, Square, ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "@/i18n/context";
 
 interface CalendarEvent {
   key: string;
@@ -28,7 +29,6 @@ interface TasksData {
 
 type EventCompletionState = Record<string, boolean>;
 
-const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const EVENT_COMPLETION_STORAGE_KEY = "mission-control-calendar-event-completions";
 
 function getPSTNow() {
@@ -214,6 +214,17 @@ export default function CalendarPage() {
   const [eventCompletions, setEventCompletions] = useState<EventCompletionState>({});
   const [togglingEventKeys, setTogglingEventKeys] = useState<Record<string, boolean>>({});
   const [togglingTaskIds, setTogglingTaskIds] = useState<Record<string, boolean>>({});
+  const { t } = useTranslation();
+
+  const DAY_LABELS = [
+    t("calendar.dayLabels.mon"),
+    t("calendar.dayLabels.tue"),
+    t("calendar.dayLabels.wed"),
+    t("calendar.dayLabels.thu"),
+    t("calendar.dayLabels.fri"),
+    t("calendar.dayLabels.sat"),
+    t("calendar.dayLabels.sun"),
+  ];
 
   const week = useMemo(() => getWeekDays(weekOffset), [weekOffset]);
 
@@ -301,26 +312,26 @@ export default function CalendarPage() {
       } else {
         setEvents([]);
         setTodayStr("");
-        setCalendarError(getErrorMessage(calendarPayload, "Unable to fetch calendar events"));
+        setCalendarError(getErrorMessage(calendarPayload, t("calendar.fetchError")));
       }
 
       if (taskRes.ok) {
         setTasks(normalizeTasksData(taskPayload));
       } else {
-        setTasksError(getErrorMessage(taskPayload, "Unable to fetch Google Tasks"));
+        setTasksError(getErrorMessage(taskPayload, t("calendar.tasksFetchError")));
         setTasks((current) => current ?? { tasks: [], pending: 0, completed: 0 });
       }
     } catch (error) {
       console.error("Failed to fetch calendar page data:", error);
       setEvents([]);
       setTodayStr("");
-      setCalendarError("Failed to load calendar events");
-      setTasksError("Failed to load Google Tasks");
+      setCalendarError(t("calendar.fetchError"));
+      setTasksError(t("calendar.tasksFetchError"));
       setTasks((current) => current ?? { tasks: [], pending: 0, completed: 0 });
     } finally {
       setLoading(false);
     }
-  }, [maybeMigrateLegacyEventCompletions]);
+  }, [maybeMigrateLegacyEventCompletions, t]);
 
   const toggleTask = useCallback(async (task: Task, nextCompleted: boolean) => {
     if (tasks?.configured === false) return;
@@ -465,8 +476,8 @@ export default function CalendarPage() {
           void toggleTask(task, nextCompleted);
         }}
         disabled={isToggling || isNotConfigured}
-        title={isCompleted ? "Click to mark as incomplete" : "Click to mark as completed"}
-        aria-label={isCompleted ? `Mark ${task.title} as incomplete` : `Mark ${task.title} as completed`}
+        title={isCompleted ? t("calendar.markIncomplete") : t("calendar.markCompleted")}
+        aria-label={isCompleted ? t("calendar.markIncompleteAria", { title: task.title }) : t("calendar.markCompletedAria", { title: task.title })}
         className="flex items-center gap-3 rounded-lg text-left transition-all duration-200 ease-out hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/20 hover:brightness-110 disabled:cursor-not-allowed"
         style={{
           backgroundColor: "var(--card-elevated)",
@@ -500,10 +511,10 @@ export default function CalendarPage() {
             className="text-2xl md:text-3xl font-bold"
             style={{ fontFamily: "var(--font-heading)", color: "var(--text-primary)", letterSpacing: "-1px" }}
           >
-            📅 Calendar
+            {t("calendar.title")}
           </h1>
           <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-            Google Calendar · Google Tasks
+            {t("calendar.subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -523,7 +534,7 @@ export default function CalendarPage() {
                 color: "var(--text-primary)",
               }}
             >
-              This Week
+              {t("calendar.thisWeek")}
             </button>
             <button
               onClick={() => setWeekOffset((offset) => offset + 1)}
@@ -635,8 +646,8 @@ export default function CalendarPage() {
                         <div className="flex items-start gap-2">
                           <button
                             type="button"
-                            title={isEventCompleted ? "Click to mark as incomplete" : "Click to mark as completed"}
-                            aria-label={isEventCompleted ? `Mark ${event.title} as incomplete` : `Mark ${event.title} as completed`}
+                            title={isEventCompleted ? t("calendar.markIncomplete") : t("calendar.markCompleted")}
+                            aria-label={isEventCompleted ? t("calendar.markIncompleteAria", { title: event.title }) : t("calendar.markCompletedAria", { title: event.title })}
                             className="mt-0.5 rounded-md transition-all hover:opacity-80 pointer-events-none"
                             style={{
                               background: "none",
@@ -679,7 +690,7 @@ export default function CalendarPage() {
                   })
                 ) : (
                   <div className="flex items-center justify-center h-full">
-                    <span className="text-xs" style={{ color: "var(--text-muted)", opacity: 0.4 }}>—</span>
+                    <span className="text-xs" style={{ color: "var(--text-muted)", opacity: 0.4 }}>{t("calendar.noEvents")}</span>
                   </div>
                 )}
               </div>
@@ -703,12 +714,12 @@ export default function CalendarPage() {
               className="text-lg font-bold"
               style={{ fontFamily: "var(--font-heading)", color: "var(--text-primary)" }}
             >
-              ✅ Google Tasks
+              {t("calendar.googleTasks")}
             </h2>
           </div>
           {tasks && tasks.configured !== false && (
             <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-              Pending {tasks.pending} / Total {tasks.tasks.length}
+              {t("calendar.pendingTotal", { pending: String(tasks.pending), total: String(tasks.tasks.length) })}
             </span>
           )}
         </div>
@@ -720,23 +731,23 @@ export default function CalendarPage() {
           )}
 
           {loading ? (
-            <p style={{ color: "var(--text-muted)" }}>Loading...</p>
+            <p style={{ color: "var(--text-muted)" }}>{t("calendar.loading")}</p>
           ) : tasks && tasks.configured === false ? (
             <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
-              Google Tasks integration available. Configure <code style={{ fontSize: "13px", padding: "1px 4px", borderRadius: "4px", backgroundColor: "var(--surface-elevated)" }}>GOOGLE_TASKS_SCRIPT</code> in <code style={{ fontSize: "13px", padding: "1px 4px", borderRadius: "4px", backgroundColor: "var(--surface-elevated)" }}>.env.local</code> to connect.
+              {t("calendar.tasksNotConfigured")}
             </p>
           ) : tasks && tasks.tasks.length > 0 ? (
             <div className="space-y-3">
               {pendingTasks.length > 0 ? (
                 <div className="space-y-2">{pendingTasks.map((task) => renderTaskRow(task, true))}</div>
               ) : completedTasks.length > 0 ? (
-                <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>🎉 All tasks completed!</p>
+                <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>{t("calendar.allTasksCompleted")}</p>
               ) : null}
 
               {completedTasks.length > 0 && (
                 <details className="mt-3" open={pendingTasks.length === 0}>
                   <summary className="text-xs cursor-pointer" style={{ color: "var(--text-muted)" }}>
-                    Completed ({completedTasks.length})
+                    {t("calendar.completed", { count: String(completedTasks.length) })}
                   </summary>
                   <div className="space-y-2 mt-2">
                     {completedTasks.map((task) => renderTaskRow(task, false))}
@@ -745,10 +756,10 @@ export default function CalendarPage() {
               )}
             </div>
           ) : tasks ? (
-            <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>No Google Tasks</p>
+            <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>{t("calendar.noGoogleTasks")}</p>
           ) : (
             <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
-              {tasksError || "No task data available"}
+              {tasksError || t("calendar.noTaskData")}
             </p>
           )}
         </div>

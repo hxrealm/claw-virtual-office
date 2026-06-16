@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Bell, Check, CheckCheck, Trash2, X, Info, CheckCircle, AlertTriangle, XCircle } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { useTranslation } from "@/i18n/context";
 
 export interface Notification {
   id: string;
@@ -47,6 +48,7 @@ const typeConfig: Record<
 };
 
 export function NotificationDropdown() {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -241,10 +243,10 @@ export function NotificationDropdown() {
                   marginBottom: "2px",
                 }}
               >
-                Notifications
+                {t("notifications.title")}
               </h3>
               <p style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-                {unreadCount > 0 ? `${unreadCount} Unread` : "All read!"}
+                {unreadCount > 0 ? t("notifications.unreadCount", { count: String(unreadCount) }) : t("notifications.allRead")}
               </p>
             </div>
 
@@ -281,7 +283,7 @@ export function NotificationDropdown() {
               {notifications.some((n) => n.read) && (
                 <button
                   onClick={clearRead}
-                  title="Clear read notifications"
+                  title={t("notifications.clearRead")}
                   style={{
                     padding: "6px",
                     borderRadius: "6px",
@@ -321,7 +323,7 @@ export function NotificationDropdown() {
                   color: "var(--text-muted)",
                 }}
               >
-                Loading...
+                {t("notifications.loading")}
               </div>
             )}
 
@@ -338,7 +340,7 @@ export function NotificationDropdown() {
                 }}
               >
                 <Bell size={48} style={{ opacity: 0.3, marginBottom: "12px" }} />
-                <p style={{ fontSize: "14px" }}>No notifications yet</p>
+                <p style={{ fontSize: "14px" }}>{t("notifications.empty")}</p>
               </div>
             )}
 

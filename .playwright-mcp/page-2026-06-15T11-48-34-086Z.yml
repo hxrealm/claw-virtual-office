@@ -1,0 +1,150 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e25] [cursor=pointer]:
+    - img [ref=e26]
+  - alert [ref=e29]
+  - generic [ref=e30]:
+    - complementary [ref=e31]:
+      - link "Dashboard Dashboard" [ref=e32] [cursor=pointer]:
+        - /url: /
+        - img [ref=e33]
+        - generic [ref=e36]: Dashboard
+        - generic: Dashboard
+      - link "Calendar Calendar" [ref=e37] [cursor=pointer]:
+        - /url: /calendar
+        - img [ref=e38]
+        - generic [ref=e40]: Calendar
+        - generic: Calendar
+      - link "Social Social Media" [ref=e41] [cursor=pointer]:
+        - /url: /social
+        - img [ref=e42]
+        - generic [ref=e48]: Social
+        - generic: Social Media
+      - link "Files Files" [ref=e49] [cursor=pointer]:
+        - /url: /files
+        - img [ref=e50]
+        - generic [ref=e52]: Files
+        - generic: Files
+      - link "Reports Reports" [ref=e53] [cursor=pointer]:
+        - /url: /memory
+        - img [ref=e54]
+        - generic [ref=e62]: Reports
+        - generic: Reports
+      - link "3D 3D Office" [ref=e63] [cursor=pointer]:
+        - /url: /office
+        - img [ref=e64]
+        - generic [ref=e68]: 3D
+        - generic: 3D Office
+      - link "Cron Cron Jobs" [ref=e69] [cursor=pointer]:
+        - /url: /cron
+        - img [ref=e70]
+        - generic [ref=e73]: Cron
+        - generic: Cron Jobs
+      - link "Skills Skills" [ref=e74] [cursor=pointer]:
+        - /url: /skills
+        - img [ref=e75]
+        - generic [ref=e77]: Skills
+        - generic: Skills
+      - link "Cost Cost Analysis" [ref=e78] [cursor=pointer]:
+        - /url: /costs
+        - img [ref=e79]
+        - generic [ref=e81]: Cost
+        - generic: Cost Analysis
+      - link "Settings Settings" [ref=e82] [cursor=pointer]:
+        - /url: /settings
+        - img [ref=e83]
+        - generic [ref=e86]: Settings
+        - generic: Settings
+    - generic [ref=e87]:
+      - generic [ref=e88]:
+        - generic [ref=e89]: 🤖
+        - heading "Mission Control" [level=1] [ref=e90]
+        - generic [ref=e91]: v1.0
+      - generic [ref=e92]:
+        - button "Search... ⌘K" [ref=e93]:
+          - img [ref=e94]
+          - generic [ref=e97]: Search... ⌘K
+        - button [ref=e99] [cursor=pointer]:
+          - img [ref=e100]
+        - generic [ref=e103]:
+          - generic [ref=e105]: A
+          - generic [ref=e106]: admin
+    - main [ref=e107]:
+      - generic [ref=e108]:
+        - generic [ref=e110]:
+          - generic [ref=e111]:
+            - generic [ref=e112]: 🌇
+            - generic [ref=e113]:
+              - heading "Good evening! Great work today" [level=1] [ref=e114]
+              - paragraph [ref=e115]: 🤖 0 agents · 0 working · 0 standby · Monday, June 15
+          - generic [ref=e120]: Gateway Offline
+        - generic [ref=e121]:
+          - generic [ref=e122]:
+            - generic [ref=e123]:
+              - img [ref=e124]
+              - heading "System Health" [level=2] [ref=e127]
+            - generic [ref=e128]:
+              - generic [ref=e129]:
+                - img [ref=e130]:
+                  - generic [ref=e133]: 100%
+                - generic [ref=e134]:
+                  - img [ref=e135]
+                  - text: CPU
+              - generic [ref=e138]:
+                - img [ref=e139]:
+                  - generic [ref=e142]: 99%
+                - generic [ref=e143]:
+                  - img [ref=e144]
+                  - text: 16G/16G
+              - generic [ref=e147]:
+                - img [ref=e148]:
+                  - generic [ref=e151]: 5%
+                - generic [ref=e152]:
+                  - img [ref=e153]
+                  - text: 11G/228G
+          - generic [ref=e156]:
+            - img [ref=e157]
+            - heading "Agent Team" [level=2] [ref=e159]
+            - generic [ref=e160]: 0 🟢 Standby
+        - generic [ref=e161]:
+          - generic [ref=e163]:
+            - img [ref=e164]
+            - heading "🫀 Heartbeat Tasks" [level=2] [ref=e167]
+            - generic [ref=e168]: Today 0/0 executed
+          - generic [ref=e169]:
+            - generic [ref=e170]:
+              - img [ref=e171]
+              - heading "📝 Yesterday's Review" [level=2] [ref=e179]
+            - generic [ref=e180]: 📭 Yesterday's summary (2026-06-14) has not been generated yet
+        - generic [ref=e181]:
+          - generic [ref=e182]:
+            - img [ref=e183]
+            - heading "🧬 Daily Briefing · Self-Evolution" [level=2] [ref=e186]
+          - generic [ref=e187]:
+            - generic [ref=e188]:
+              - generic [ref=e189]: 🔍 Areas for Improvement
+              - paragraph [ref=e191]: 🎉 No improvements needed — perfect!
+            - generic [ref=e192]:
+              - generic [ref=e193]: 💡 Recommended Skills
+              - paragraph [ref=e195]: No new recommendations
+            - generic [ref=e197]: 🧰 Installed Skills (0)
+    - generic [ref=e198]:
+      - generic [ref=e199]:
+        - img [ref=e200]
+        - generic [ref=e203]: CPU
+        - generic [ref=e204]: 100%
+      - generic [ref=e207]:
+        - img [ref=e208]
+        - generic [ref=e210]: RAM
+        - generic [ref=e211]: 15.8/16GB
+      - generic [ref=e214]:
+        - img [ref=e215]
+        - generic [ref=e217]: DISK
+        - generic [ref=e218]: 5%
+      - generic [ref=e224]: VPN
+      - generic [ref=e225]:
+        - img [ref=e226]
+        - generic [ref=e229]: UFW
+      - generic [ref=e232]: "SVC: 0/0"
+      - generic [ref=e234]:
+        - img [ref=e235]
+        - generic [ref=e238]: "Uptime: 6d 0h"

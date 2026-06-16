@@ -1,6 +1,8 @@
 import { execFileSync, type ExecFileSyncOptions } from "child_process";
 import { NextRequest, NextResponse } from "next/server";
 
+const CLI = process.env.OPENCLAW_BIN || "openclaw";
+
 async function createNotification(
   requestUrl: string,
   title: string,
@@ -41,7 +43,7 @@ export async function POST(request: NextRequest) {
 
     let output = "";
     try {
-      output = execFileSync("openclaw", ["cron", "run", id], {
+      output = execFileSync(CLI, ["cron", "run", id], {
         timeout: 15000,
         encoding: "utf-8",
         stdio: ["pipe", "pipe", "pipe"],
@@ -83,7 +85,7 @@ export async function POST(request: NextRequest) {
     let skipped = false;
     try {
       // 1. Disable current cron so today's scheduled run is skipped
-      execFileSync("openclaw", ["cron", "edit", id, "--disable"], {
+      execFileSync(CLI, ["cron", "edit", id, "--disable"], {
         timeout: 10000,
         encoding: "utf-8",
         stdio: ["pipe", "pipe", "pipe"],
@@ -117,14 +119,14 @@ export async function POST(request: NextRequest) {
 
       // 3. Create one-shot cron to re-enable tomorrow at 7am PDT
       execFileSync(
-        "openclaw",
+        CLI,
         [
           "cron", "add",
           "--name", `Re-enable ${jobName}`,
           "--at", atTime,
           "--session", "isolated",
           "--timeout-seconds", "60",
-          "--message", `openclaw cron edit ${id} --enable`,
+          "--message", `${CLI} cron edit ${id} --enable`,
           "--delete-after-run",
         ],
         {
@@ -160,7 +162,11 @@ export async function POST(request: NextRequest) {
       skipped,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to trigger job";
+    let message = error instanceof Error ? error.message : "Failed to trigger job";
+    // Detect ENOENT (CLI binary not found) and give a helpful message
+    if (message.includes('ENOENT')) {
+      message = `CLI binary "${CLI}" not found. Set OPENCLAW_BIN in .env to the correct binary name.`;
+    }
     console.error("Error triggering cron job:", error);
 
     await createNotification(

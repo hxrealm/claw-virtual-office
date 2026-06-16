@@ -26,6 +26,7 @@ import {
   MoreVertical,
 } from "lucide-react";
 import { FilePreview } from "./FilePreview";
+import { useTranslation } from "@/i18n/context";
 
 // Lazy-load Monaco editor to avoid SSR issues
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
@@ -100,6 +101,7 @@ interface EditorModalProps {
 }
 
 function EditorModal({ workspace, filePath, fileName, onClose }: EditorModalProps) {
+  const { t } = useTranslation();
   const [content, setContent] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -116,7 +118,7 @@ function EditorModal({ workspace, filePath, fileName, onClose }: EditorModalProp
         setLoading(false);
       })
       .catch(() => {
-        setError("Failed to load file");
+        setError(t("fileBrowser.failedToLoadFile"));
         setLoading(false);
       });
   }, [workspace, filePath]);
@@ -130,11 +132,11 @@ function EditorModal({ workspace, filePath, fileName, onClose }: EditorModalProp
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ workspace, path: filePath, content }),
       });
-      if (!res.ok) throw new Error("Save failed");
+      if (!res.ok) throw new Error(t("fileBrowser.saveFailed"));
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch {
-      setError("Failed to save file");
+      setError(t("fileBrowser.failedToSaveFile"));
     } finally {
       setSaving(false);
     }
@@ -191,7 +193,7 @@ function EditorModal({ workspace, filePath, fileName, onClose }: EditorModalProp
                 border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.25rem",
               }}
             >
-              <Code2 className="w-3.5 h-3.5" /> Edit
+              <Code2 className="w-3.5 h-3.5" /> {t("editor.edit")}
             </button>
             <button
               onClick={() => setViewMode("preview")}
@@ -202,7 +204,7 @@ function EditorModal({ workspace, filePath, fileName, onClose }: EditorModalProp
                 border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.25rem",
               }}
             >
-              <Eye className="w-3.5 h-3.5" /> Preview
+              <Eye className="w-3.5 h-3.5" /> {t("editor.preview")}
             </button>
           </div>
 
@@ -218,7 +220,7 @@ function EditorModal({ workspace, filePath, fileName, onClose }: EditorModalProp
             }}
           >
             <Save className="w-4 h-4" />
-            {saved ? "Saved!" : saving ? "Saving..." : "Save"}
+            {saved ? t("fileBrowser.saved") : saving ? t("fileBrowser.saving") : t("fileBrowser.save")}
           </button>
 
           <button
@@ -274,6 +276,7 @@ function EditorModal({ workspace, filePath, fileName, onClose }: EditorModalProp
 
 // ─── Main FileBrowser Component ────────────────────────────────────────────────
 export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: FileBrowserProps) {
+  const { t } = useTranslation();
   const [items, setItems] = useState<FileEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -294,7 +297,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
     setError(null);
     fetch(`/api/browse?workspace=${encodeURIComponent(workspace)}&path=${encodeURIComponent(path)}`)
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to load directory");
+        if (!res.ok) throw new Error(t("fileBrowser.failedToLoadDir"));
         return res.json();
       })
       .then((data) => {
@@ -337,7 +340,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
         formData.append("files", file);
       }
       const res = await fetch("/api/files/upload", { method: "POST", body: formData });
-      if (!res.ok) throw new Error("Upload failed");
+      if (!res.ok) throw new Error(t("fileBrowser.uploadFailed"));
       loadItems();
     } catch (e) {
       console.error("Upload error:", e);
@@ -367,12 +370,12 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
       });
       if (!res.ok) {
         const data = await res.json();
-        alert(data.error || "Delete failed");
+        alert(data.error || t("fileBrowser.deleteFailed"));
       } else {
         loadItems();
       }
     } catch {
-      alert("Delete failed");
+      alert(t("fileBrowser.deleteFailed"));
     } finally {
       setConfirmDelete(null);
     }
@@ -391,7 +394,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
       setShowNewFolder(false);
       loadItems();
     } catch {
-      alert("Failed to create folder");
+      alert(t("fileBrowser.failedToCreateFolder"));
     }
   };
 
@@ -411,7 +414,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
       // Open editor immediately
       setEditorFile({ workspace, path: filePath, name: newFileName.trim() });
     } catch {
-      alert("Failed to create file");
+      alert(t("fileBrowser.failedToCreateFile"));
     }
   };
 
@@ -454,7 +457,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          title="Upload files"
+          title={t("fileBrowser.uploadFiles")}
           style={{
             display: "flex", alignItems: "center", gap: "0.375rem",
             padding: "0.375rem 0.75rem", borderRadius: "0.5rem",
@@ -463,7 +466,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
           }}
         >
           {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-          Upload
+          {t("fileBrowser.upload")}
         </button>
         <input
           ref={fileInputRef}
@@ -476,7 +479,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
         {/* New Folder */}
         <button
           onClick={() => setShowNewFolder(true)}
-          title="New folder"
+          title={t("fileBrowser.newFolderTitle")}
           style={{
             display: "flex", alignItems: "center", gap: "0.375rem",
             padding: "0.375rem 0.75rem", borderRadius: "0.5rem",
@@ -484,13 +487,13 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
             border: "1px solid var(--border)", cursor: "pointer", fontSize: "0.8rem",
           }}
         >
-          <FolderPlus className="w-3.5 h-3.5" /> New Folder
+          <FolderPlus className="w-3.5 h-3.5" /> {t("fileBrowser.newFolder")}
         </button>
 
         {/* New File */}
         <button
           onClick={() => setShowNewFile(true)}
-          title="New file"
+          title={t("fileBrowser.newFileTitle")}
           style={{
             display: "flex", alignItems: "center", gap: "0.375rem",
             padding: "0.375rem 0.75rem", borderRadius: "0.5rem",
@@ -498,12 +501,12 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
             border: "1px solid var(--border)", cursor: "pointer", fontSize: "0.8rem",
           }}
         >
-          <FilePlus className="w-3.5 h-3.5" /> New File
+          <FilePlus className="w-3.5 h-3.5" /> {t("fileBrowser.newFile")}
         </button>
 
         <button
           onClick={loadItems}
-          title="Refresh"
+          title={t("fileBrowser.refresh")}
           style={{
             display: "flex", alignItems: "center",
             padding: "0.375rem", borderRadius: "0.5rem",
@@ -524,10 +527,10 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleCreateFolder(); if (e.key === "Escape") setShowNewFolder(false); }}
-            placeholder="Folder name..."
+            placeholder={t("fileBrowser.folderNamePlaceholder")}
             style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "var(--text-primary)", fontSize: "0.9rem" }}
           />
-          <button onClick={handleCreateFolder} style={{ padding: "0.25rem 0.75rem", borderRadius: "0.375rem", background: "var(--accent)", color: "#000", border: "none", cursor: "pointer", fontSize: "0.8rem" }}>Create</button>
+          <button onClick={handleCreateFolder} style={{ padding: "0.25rem 0.75rem", borderRadius: "0.375rem", background: "var(--accent)", color: "#000", border: "none", cursor: "pointer", fontSize: "0.8rem" }}>{t("fileBrowser.create")}</button>
           <button onClick={() => setShowNewFolder(false)} style={{ padding: "0.25rem", borderRadius: "0.375rem", background: "none", color: "var(--text-muted)", border: "none", cursor: "pointer" }}><X className="w-4 h-4" /></button>
         </div>
       )}
@@ -541,10 +544,10 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
             value={newFileName}
             onChange={(e) => setNewFileName(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleCreateFile(); if (e.key === "Escape") setShowNewFile(false); }}
-            placeholder="filename.ts"
+            placeholder={t("fileBrowser.fileNamePlaceholder")}
             style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "var(--text-primary)", fontSize: "0.9rem" }}
           />
-          <button onClick={handleCreateFile} style={{ padding: "0.25rem 0.75rem", borderRadius: "0.375rem", background: "var(--accent)", color: "#000", border: "none", cursor: "pointer", fontSize: "0.8rem" }}>Create</button>
+          <button onClick={handleCreateFile} style={{ padding: "0.25rem 0.75rem", borderRadius: "0.375rem", background: "var(--accent)", color: "#000", border: "none", cursor: "pointer", fontSize: "0.8rem" }}>{t("fileBrowser.create")}</button>
           <button onClick={() => setShowNewFile(false)} style={{ padding: "0.25rem", borderRadius: "0.375rem", background: "none", color: "var(--text-muted)", border: "none", cursor: "pointer" }}><X className="w-4 h-4" /></button>
         </div>
       )}
@@ -565,15 +568,15 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
         {items.length === 0 && !dragging && (
           <div className="flex flex-col items-center justify-center py-12" style={{ color: "var(--text-secondary)" }}>
             <FolderOpen className="w-16 h-16 mb-4 opacity-50" />
-            <p>This folder is empty</p>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.5rem" }}>Drag & drop files to upload</p>
+            <p>{t("fileBrowser.emptyFolder")}</p>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.5rem" }}>{t("fileBrowser.dragDropHint")}</p>
           </div>
         )}
 
         {dragging && (
           <div className="flex flex-col items-center justify-center py-12" style={{ color: "var(--accent)" }}>
             <Upload className="w-16 h-16 mb-4" />
-            <p>Drag and drop files here to upload</p>
+            <p>{t("fileBrowser.dragDropActive")}</p>
           </div>
         )}
 
@@ -584,9 +587,9 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
               className="hidden md:grid grid-cols-12 gap-4 px-4 md:px-6 py-2 md:py-3 text-xs md:text-sm font-medium"
               style={{ backgroundColor: "var(--background)", color: "var(--text-secondary)" }}
             >
-              <div className="col-span-6">Name</div>
-              <div className="col-span-2">Size</div>
-              <div className="col-span-3">Modified</div>
+              <div className="col-span-6">{t("fileBrowser.name")}</div>
+              <div className="col-span-2">{t("fileBrowser.size")}</div>
+              <div className="col-span-3">{t("fileBrowser.modified")}</div>
               <div className="col-span-1"></div>
             </div>
 
@@ -614,7 +617,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
                     </span>
                     {isEditable(item.name) && item.type === "file" && (
                       <span style={{ fontSize: "0.65rem", color: "var(--text-muted)", opacity: 0 }} className="group-hover:opacity-100">
-                        edit
+                        {t("fileBrowser.edit")}
                       </span>
                     )}
                   </div>
@@ -640,7 +643,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
                     {item.type === "file" && (
                       <button
                         onClick={(e) => { e.stopPropagation(); handleDownload(item); }}
-                        title="Download"
+                        title={t("fileBrowser.download")}
                         style={{ padding: "0.25rem", borderRadius: "0.25rem", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
                       >
                         <Download className="w-3.5 h-3.5" />
@@ -648,7 +651,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
                     )}
                     <button
                       onClick={(e) => { e.stopPropagation(); setConfirmDelete(item); }}
-                      title="Delete"
+                      title={t("fileBrowser.delete")}
                       style={{ padding: "0.25rem", borderRadius: "0.25rem", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -681,7 +684,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
                     {item.name}
                   </span>
                   <span className="text-[10px] md:text-xs mt-0.5 md:mt-1" style={{ color: "var(--text-muted)" }}>
-                    {item.type === "folder" ? "Folder" : formatFileSize(item.size)}
+                    {item.type === "folder" ? t("fileBrowser.folder") : formatFileSize(item.size)}
                   </span>
 
                   {/* Quick action buttons on hover */}
@@ -725,25 +728,23 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
             border: "1px solid var(--border)",
           }}>
             <h3 style={{ color: "var(--text-primary)", marginBottom: "0.75rem", fontSize: "1.1rem", fontWeight: 600 }}>
-              Delete {confirmDelete.type === "folder" ? "Folder" : "File"}?
+              {`Delete ${confirmDelete.type === "folder" ? t("fileBrowser.folder") : "File"}?`}
             </h3>
             <p style={{ color: "var(--text-secondary)", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
-              Are you sure you want to delete <strong style={{ color: "var(--text-primary)" }}>{confirmDelete.name}</strong>?
-              {confirmDelete.type === "folder" && " This will delete all contents inside."}
-              This action cannot be undone.
+              {t("fileBrowser.deleteConfirmMessage", { name: confirmDelete.name, extra: confirmDelete.type === "folder" ? t("fileBrowser.deleteFolderWarning") : "" })}
             </p>
             <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}>
               <button
                 onClick={() => setConfirmDelete(null)}
                 style={{ padding: "0.5rem 1rem", borderRadius: "0.5rem", background: "var(--card-elevated)", color: "var(--text-secondary)", border: "none", cursor: "pointer" }}
               >
-                Cancel
+                {t("fileBrowser.cancel")}
               </button>
               <button
                 onClick={() => handleDelete(confirmDelete)}
                 style={{ padding: "0.5rem 1rem", borderRadius: "0.5rem", background: "var(--error, #ef4444)", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
               >
-                Delete
+                {t("fileBrowser.delete")}
               </button>
             </div>
           </div>

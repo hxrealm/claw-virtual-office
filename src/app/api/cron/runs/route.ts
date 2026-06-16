@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { execSync } from "child_process";
 
+const CLI = process.env.OPENCLAW_BIN || "openclaw";
+
 // GET: Fetch run history for a cron job
 export async function GET(request: NextRequest) {
   try {
@@ -18,7 +20,7 @@ export async function GET(request: NextRequest) {
     let runs: RunEntry[] = [];
 
     try {
-      const output = execSync(`openclaw cron runs ${id} --json 2>/dev/null`, {
+      const output = execSync(`${CLI} cron runs ${id} --json 2>/dev/null`, {
         timeout: 10000,
         encoding: "utf-8",
       });

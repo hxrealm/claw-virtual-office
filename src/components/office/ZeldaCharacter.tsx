@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "@/i18n/context";
 
 interface Agent {
   id: string;
@@ -144,6 +145,13 @@ const AgentSprites: Record<string, React.ReactElement> = {
 };
 
 export function ZeldaCharacter({ agent, position }: ZeldaCharacterProps) {
+  const { t } = useTranslation();
+  const tName = (id: string, fallback: string) => {
+    const key = `agent.name.${id}`;
+    const val = t(key);
+    return val === key ? fallback : val;
+  };
+
   const [showBubble, setShowBubble] = useState(false);
 
   const sprite = AgentSprites[agent.id] || AgentSprites.main;
@@ -231,7 +239,7 @@ export function ZeldaCharacter({ agent, position }: ZeldaCharacterProps) {
           pointerEvents: "none",
         }}
       >
-        {agent.name}
+        {tName(agent.id, agent.name)}
       </div>
 
       {/* Speech bubble with current task */}

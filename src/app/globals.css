@@ -80,14 +80,76 @@
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+
+  /* Settings surfaces */
+  --settings-panel-bg: rgba(26, 26, 26, 0.7);
+  --settings-panel-border: rgba(42, 42, 42, 0.85);
+  --settings-item-bg: rgba(36, 36, 36, 0.85);
+  --settings-item-border: rgba(58, 58, 58, 0.85);
+  --settings-icon-bg: rgba(255, 59, 48, 0.12);
+  --settings-footer-bg: rgba(26, 26, 26, 0.5);
+
+  /* Office overlays */
+  --office-panel-bg: rgba(10, 10, 10, 0.68);
+  --office-panel-bg-strong: rgba(14, 14, 14, 0.82);
+  --office-panel-hover: rgba(255, 255, 255, 0.08);
+  --office-panel-active: rgba(255, 255, 255, 0.12);
+  --office-panel-border: rgba(255, 255, 255, 0.08);
+  --office-panel-divider: rgba(255, 255, 255, 0.08);
+  --office-panel-text: #FFFFFF;
+  --office-panel-text-secondary: #B4B4BC;
+  --office-panel-text-muted: #8A8A94;
+  --office-panel-chip: rgba(255, 255, 255, 0.06);
+  --office-backdrop: rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="light"] {
+  --bg: #F5F5F7;
+  --background: #F5F5F7;
+  --foreground: #1D1D1F;
+  --surface: #FFFFFF;
+  --surface-elevated: #F0F0F2;
+  --surface-hover: #E8E8EC;
+  --card: #FFFFFF;
+  --card-elevated: #F0F0F2;
+  --border: #D1D1D6;
+  --border-strong: #B0B0B8;
+  --text-primary: #1D1D1F;
+  --text-secondary: #6E6E73;
+  --text-muted: #AEAEB2;
+  --accent-soft: rgba(255, 59, 48, 0.08);
+  --positive-soft: rgba(50, 215, 75, 0.08);
+  --negative-soft: rgba(255, 69, 58, 0.08);
+  --warning-soft: rgba(255, 214, 10, 0.08);
+  --info-soft: rgba(10, 132, 255, 0.08);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.08);
+  --settings-panel-bg: rgba(255, 255, 255, 0.9);
+  --settings-panel-border: rgba(209, 209, 214, 0.9);
+  --settings-item-bg: rgba(240, 240, 242, 0.95);
+  --settings-item-border: rgba(209, 209, 214, 0.85);
+  --settings-icon-bg: rgba(255, 59, 48, 0.08);
+  --settings-footer-bg: rgba(255, 255, 255, 0.7);
+  --office-panel-bg: rgba(255, 255, 255, 0.74);
+  --office-panel-bg-strong: rgba(255, 255, 255, 0.88);
+  --office-panel-hover: rgba(29, 29, 31, 0.05);
+  --office-panel-active: rgba(255, 59, 48, 0.1);
+  --office-panel-border: rgba(29, 29, 31, 0.08);
+  --office-panel-divider: rgba(29, 29, 31, 0.08);
+  --office-panel-text: #1D1D1F;
+  --office-panel-text-secondary: #5A5A61;
+  --office-panel-text-muted: #8E8E93;
+  --office-panel-chip: rgba(29, 29, 31, 0.05);
+  --office-backdrop: rgba(15, 23, 42, 0.28);
+
 }
 
 /* Glass Panel Utility */
 .glass-panel {
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: var(--office-panel-bg, rgba(0, 0, 0, 0.4));
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--office-panel-border, rgba(255, 255, 255, 0.06));
 }
 
 /* Base Styles */
@@ -463,4 +525,13 @@ a, button, input, select, textarea,
 .unsaved-indicator .text {
   font-size: 12px;
   color: var(--warning);
+}
+
+/* ============================================
+   Office Panel Theme Adaptation
+   ============================================ */
+.office-panel {
+  background: var(--office-panel-bg, rgba(0, 0, 0, 0.4));
+  backdrop-filter: blur(20px);
+  border-color: var(--office-panel-border, rgba(255, 255, 255, 0.06));
 }

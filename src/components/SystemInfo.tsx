@@ -1,6 +1,7 @@
 "use client";
 
 import { Server, Clock, Cpu, Brain, FolderOpen, HardDrive } from "lucide-react";
+import { useTranslation } from "@/i18n/context";
 
 interface SystemInfoProps {
   data: {
@@ -32,13 +33,18 @@ function formatBytes(bytes: number): string {
 }
 
 export function SystemInfo({ data }: SystemInfoProps) {
+  const { t } = useTranslation();
+
   if (!data) {
     return (
-      <div 
+      <div
         className="rounded-xl p-6 animate-pulse"
-        style={{ backgroundColor: "var(--card)" }}
+        style={{
+          backgroundColor: "var(--card)",
+          border: "1px solid var(--border)",
+        }}
       >
-        <div 
+        <div
           className="h-6 rounded w-1/3 mb-4"
           style={{ backgroundColor: "var(--border)" }}
         ></div>
@@ -54,53 +60,56 @@ export function SystemInfo({ data }: SystemInfoProps) {
   const infoItems = [
     {
       icon: Server,
-      label: "Agent Name",
+      label: t("sysinfo.agentName"),
       value: `${data.agent.emoji} ${data.agent.name}`,
       sublabel: data.agent.creature,
     },
     {
       icon: Clock,
-      label: "Uptime",
+      label: t("sysinfo.uptime"),
       value: data.system.uptimeFormatted,
       sublabel: `${data.system.hostname}`,
     },
     {
       icon: Cpu,
-      label: "Node.js Version",
+      label: t("sysinfo.nodeVersion"),
       value: data.system.nodeVersion,
       sublabel: data.system.platform,
     },
     {
       icon: Brain,
-      label: "Current Model",
+      label: t("sysinfo.currentModel"),
       value: data.system.model.split("/").pop() || data.system.model,
-      sublabel: data.system.model.includes("/") ? data.system.model.split("/")[0] : "provider",
+      sublabel: data.system.model.includes("/") ? data.system.model.split("/")[0] : t("sysinfo.provider"),
     },
     {
       icon: FolderOpen,
-      label: "Workspace",
+      label: t("sysinfo.workspace"),
       value: data.system.workspacePath.split("/").pop() || "workspace",
       sublabel: data.system.workspacePath,
     },
     {
       icon: HardDrive,
-      label: "Memory",
+      label: t("sysinfo.memory"),
       value: `${formatBytes(data.system.memory.used)} / ${formatBytes(data.system.memory.total)}`,
-      sublabel: `${formatBytes(data.system.memory.free)} free`,
+      sublabel: t("sysinfo.free", { size: formatBytes(data.system.memory.free) }),
     },
   ];
 
   return (
-    <div 
+    <div
       className="rounded-xl p-6"
-      style={{ backgroundColor: "var(--card)" }}
+      style={{
+        backgroundColor: "var(--card)",
+        border: "1px solid var(--border)",
+      }}
     >
-      <h2 
+      <h2
         className="text-xl font-semibold mb-6 flex items-center gap-2"
         style={{ color: "var(--text-primary)", fontFamily: "var(--font-heading)" }}
       >
         <Server className="w-5 h-5" style={{ color: "var(--accent)" }} />
-        System Information
+        {t("sysinfo.title")}
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -110,14 +119,14 @@ export function SystemInfo({ data }: SystemInfoProps) {
             <div
               key={index}
               className="flex items-start gap-4 p-4 rounded-lg"
-              style={{ 
-                backgroundColor: "rgba(26, 26, 26, 0.5)", 
-                border: "1px solid rgba(42, 42, 42, 0.5)" 
+              style={{
+                backgroundColor: "var(--settings-item-bg)",
+                border: "1px solid var(--settings-item-border)",
               }}
             >
-              <div 
+              <div
                 className="p-2 rounded-lg"
-                style={{ backgroundColor: "rgba(255, 59, 48, 0.1)" }}
+                style={{ backgroundColor: "var(--settings-icon-bg)" }}
               >
                 <Icon className="w-5 h-5" style={{ color: "var(--accent)" }} />
               </div>

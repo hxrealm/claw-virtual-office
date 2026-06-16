@@ -2,27 +2,28 @@
 
 import { useMemo } from 'react';
 import { CanvasTexture, RepeatWrapping } from 'three';
+import { officeThemes, type OfficeTheme } from './officeTheme';
 
-function buildMicrocementTexture() {
+function buildMicrocementTexture(gradientTop: string, gradientBottom: string) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
   const gradient = ctx.createLinearGradient(0, 0, 512, 512);
-  gradient.addColorStop(0, '#ECE8E1');
-  gradient.addColorStop(1, '#DDD8D0');
+  gradient.addColorStop(0, gradientTop);
+  gradient.addColorStop(1, gradientBottom);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 512, 512);
 
   for (let i = 0; i < 1800; i++) {
-    const shade = 220 + (i % 5) * 3;
-    ctx.fillStyle = `rgba(${shade}, ${shade - 2}, ${shade - 5}, 0.06)`;
+    const shade = 210 + (i % 5) * 3;
+    ctx.fillStyle = `rgba(${shade}, ${shade - 2}, ${shade - 5}, 0.05)`;
     ctx.fillRect((i * 37) % 512, (i * 53) % 512, 2, 2);
   }
 
   for (let y = 48; y < 512; y += 112) {
-    ctx.strokeStyle = 'rgba(205, 198, 188, 0.32)';
+    ctx.strokeStyle = 'rgba(200, 196, 190, 0.25)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, y);
@@ -36,22 +37,22 @@ function buildMicrocementTexture() {
   return texture;
 }
 
-function buildWoodTexture() {
+function buildWoodTexture(baseColor: string) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#D8BE97';
+  ctx.fillStyle = baseColor;
   ctx.fillRect(0, 0, 512, 512);
 
   const plankWidth = 48;
   for (let x = 0; x < 512; x += plankWidth) {
-    const tone = 204 + ((x / plankWidth) % 4) * 8;
-    ctx.fillStyle = `rgb(${tone}, ${tone - 22}, ${tone - 48})`;
+    const tone = 212 + ((x / plankWidth) % 4) * 6;
+    ctx.fillStyle = `rgb(${tone}, ${tone - 5}, ${tone - 10})`;
     ctx.fillRect(x, 0, plankWidth - 2, 512);
 
-    ctx.strokeStyle = 'rgba(109, 84, 54, 0.18)';
+    ctx.strokeStyle = 'rgba(160, 155, 145, 0.15)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(x + plankWidth - 2, 0);
@@ -59,7 +60,7 @@ function buildWoodTexture() {
     ctx.stroke();
 
     for (let y = 0; y < 512; y += 24) {
-      ctx.fillStyle = `rgba(154, 114, 66, ${0.05 + ((x + y) % 3) * 0.02})`;
+      ctx.fillStyle = `rgba(170, 165, 158, ${0.04 + ((x + y) % 3) * 0.015})`;
       ctx.fillRect(x + 4, y + ((x / plankWidth) % 2 === 0 ? 3 : 8), plankWidth - 10, 1.5);
     }
   }
@@ -70,9 +71,17 @@ function buildWoodTexture() {
   return texture;
 }
 
-export default function Floor() {
-  const microcementTexture = useMemo(() => buildMicrocementTexture(), []);
-  const woodTexture = useMemo(() => buildWoodTexture(), []);
+export default function Floor({ theme }: { theme: OfficeTheme }) {
+  const t = officeThemes[theme];
+
+  const microcementTexture = useMemo(
+    () => buildMicrocementTexture(t.floor.microcement[0], t.floor.microcement[1]),
+    [t.floor.microcement[0], t.floor.microcement[1]]
+  );
+  const woodTexture = useMemo(
+    () => buildWoodTexture(t.floor.wood),
+    [t.floor.wood]
+  );
 
   return (
     <group>
@@ -88,12 +97,26 @@ export default function Floor() {
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[11.15, 0.012, 7.15]} receiveShadow>
         <planeGeometry args={[7.8, 6.8]} />
-        <meshStandardMaterial map={woodTexture} roughness={0.74} metalness={0.05} color="#f4ede2" />
+        <meshStandardMaterial map={woodTexture} roughness={0.65} metalness={0.05} color={t.floor.breakRoom} />
       </mesh>
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.014, -8.15]} receiveShadow>
         <planeGeometry args={[9.2, 3.2]} />
-        <meshStandardMaterial color="#F7F3ED" roughness={0.9} metalness={0.02} />
+        <meshStandardMaterial color={t.floor.studyPlatform} roughness={0.8} metalness={0.02} />
+      </mesh>
+
+      {/* Zone rugs */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6.5, 0.006, 0.5]} receiveShadow>
+        <planeGeometry args={[6, 11]} />
+        <meshStandardMaterial color={t.floor.rugLeft} roughness={0.92} transparent opacity={0.35} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[6.5, 0.006, 0.5]} receiveShadow>
+        <planeGeometry args={[6, 11]} />
+        <meshStandardMaterial color={t.floor.rugRight} roughness={0.92} transparent opacity={0.35} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, -6.5]} receiveShadow>
+        <planeGeometry args={[14, 2.5]} />
+        <meshStandardMaterial color={t.floor.rugCenter} roughness={0.94} transparent opacity={0.3} />
       </mesh>
     </group>
   );

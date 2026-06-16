@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Cpu, HardDrive, MemoryStick, Shield, ShieldCheck, Clock } from "lucide-react";
+import { useTranslation } from "@/i18n/context";
 
 interface SystemStats {
   cpu: number;
@@ -25,6 +26,7 @@ export function StatusBar() {
     totalServices: 4,
     uptime: "0d 0h",
   });
+  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -118,12 +120,12 @@ export function StatusBar() {
       }}
     >
       {/* CPU */}
-      <StatusMetric icon={Cpu} label="CPU" value={`${stats.cpu}%`} barPercent={stats.cpu} color={cpuColor} />
+      <StatusMetric icon={Cpu} label={t("statusBar.cpu")} value={`${stats.cpu}%`} barPercent={stats.cpu} color={cpuColor} />
 
       {/* RAM */}
       <StatusMetric
         icon={MemoryStick}
-        label="RAM"
+        label={t("statusBar.ram")}
         value={`${stats.ram.used.toFixed(1)}/${stats.ram.total}GB`}
         barPercent={ramPercent}
         color={ramColor}
@@ -132,7 +134,7 @@ export function StatusBar() {
       {/* Disk */}
       <StatusMetric
         icon={HardDrive}
-        label="DISK"
+        label={t("statusBar.disk")}
         value={`${diskPercent.toFixed(0)}%`}
         barPercent={diskPercent}
         color={diskColor}
@@ -160,7 +162,7 @@ export function StatusBar() {
             color: "var(--text-muted)",
           }}
         >
-          VPN
+          {t("statusBar.vpn")}
         </span>
       </div>
 
@@ -182,7 +184,7 @@ export function StatusBar() {
             color: "var(--text-muted)",
           }}
         >
-          UFW
+          {t("statusBar.ufw")}
         </span>
       </div>
 
@@ -199,7 +201,7 @@ export function StatusBar() {
             color: "var(--text-muted)",
           }}
         >
-          SVC: {stats.activeServices}/{stats.totalServices}
+          {t("statusBar.svc", { active: String(stats.activeServices), total: String(stats.totalServices) })}
         </span>
       </div>
 
@@ -217,7 +219,7 @@ export function StatusBar() {
             color: "var(--text-muted)",
           }}
         >
-          Uptime: {stats.uptime}
+          {t("statusBar.uptime", { time: stats.uptime })}
         </span>
       </div>
     </div>

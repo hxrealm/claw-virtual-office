@@ -11,17 +11,17 @@ export default function TVScreen() {
     <group position={[0, 3.8, -9.6]} rotation={[0, 0, 0]}>
       {/* TV frame - dark aluminum finish */}
       <Box args={[6, 3.2, 0.15]} castShadow>
-        <meshStandardMaterial color="#1a1a1a" metalness={0.7} roughness={0.25} />
+        <meshStandardMaterial color="#5C5A56" metalness={0.5} roughness={0.35} />
       </Box>
 
       {/* Screen panel - slightly glowing */}
       <Box args={[5.6, 2.8, 0.02]} position={[0, 0, 0.08]}>
         <meshStandardMaterial
-          color="#0d1b2a"
-          emissive="#1a3a5c"
+          color="#3A3835"
+          emissive="#5A5855"
           emissiveIntensity={0.6}
           metalness={0.1}
-          roughness={0.3}
+          roughness={0.4}
         />
       </Box>
 
@@ -51,12 +51,12 @@ export default function TVScreen() {
 
       {/* Bottom stand - slim metal column */}
       <Box args={[0.15, 1.2, 0.15]} position={[0, -2.2, 0.3]} castShadow>
-        <meshStandardMaterial color="#2c2c2c" metalness={0.8} roughness={0.2} />
+        <meshStandardMaterial color="#7A7670" metalness={0.4} roughness={0.4} />
       </Box>
 
       {/* Base */}
       <Box args={[1.8, 0.08, 0.8]} position={[0, -2.8, 0.3]} castShadow>
-        <meshStandardMaterial color="#2c2c2c" metalness={0.8} roughness={0.2} />
+        <meshStandardMaterial color="#7A7670" metalness={0.4} roughness={0.4} />
       </Box>
 
       {/* Ambient light emitted from screen */}

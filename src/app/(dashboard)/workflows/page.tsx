@@ -1,6 +1,7 @@
 "use client";
 
 import { BRANDING } from "@/config/branding";
+import { useTranslation } from "@/i18n/context";
 
 interface Workflow {
   id: string;
@@ -222,6 +223,7 @@ function TriggerBadge({ trigger }: { trigger: "cron" | "demand" }) {
 }
 
 export default function WorkflowsPage() {
+  const { t } = useTranslation();
   return (
     <div style={{ padding: "24px" }}>
       {/* Header */}
@@ -234,7 +236,7 @@ export default function WorkflowsPage() {
           color: "var(--text-primary)",
           marginBottom: "4px",
         }}>
-          Workflows
+          {t("workflows.title")}
         </h1>
         <p style={{ fontFamily: "var(--font-body)", fontSize: "13px", color: "var(--text-secondary)" }}>
           {WORKFLOWS.filter(w => w.status === "active").length} active flows · {WORKFLOWS.filter(w => w.trigger === "cron").length} automated crons · {WORKFLOWS.filter(w => w.trigger === "demand").length} on-demand
