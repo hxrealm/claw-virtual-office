@@ -69,5 +69,8 @@ next-env.d.ts
 .playwright-cli/
 .playwright-mcp/
 
+# opc
+opc/
+
 # backup files
 *.bak
