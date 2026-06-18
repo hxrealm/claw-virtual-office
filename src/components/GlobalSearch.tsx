@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Search, FileText, Zap, Calendar, X } from "lucide-react";
+import { useTranslation } from "@/i18n/context";
 
 interface SearchResult {
   type: "memory" | "activity" | "task";
@@ -22,6 +23,7 @@ interface GlobalSearchProps {
 }
 
 export function GlobalSearch({ fullPage = false }: GlobalSearchProps) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -60,7 +62,7 @@ export function GlobalSearch({ fullPage = false }: GlobalSearchProps) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search activities, jobs, and documents..."
+          placeholder={t("globalSearch.searchPlaceholder")}
           className="w-full pl-12 pr-10 py-3 rounded-xl transition-colors focus:outline-none"
           style={{ 
             backgroundColor: "var(--card)", 
@@ -91,14 +93,14 @@ export function GlobalSearch({ fullPage = false }: GlobalSearchProps) {
         >
           {isSearching && (
             <div className="p-4 text-center" style={{ color: "var(--text-secondary)" }}>
-              Searching...
+              {t("globalSearch.searching")}
             </div>
           )}
 
           {!isSearching && results.length === 0 && query.length >= 2 && (
             <div className="p-8 text-center" style={{ color: "var(--text-secondary)" }}>
               <Search className="w-10 h-10 mx-auto mb-3 opacity-50" />
-              <p>No results found for: &quot;{query}&quot;</p>
+              <p>{t("globalSearch.noResultsFor", { query })}</p>
             </div>
           )}
 
@@ -132,7 +134,7 @@ export function GlobalSearch({ fullPage = false }: GlobalSearchProps) {
                             className="text-xs px-2 py-0.5 rounded"
                             style={{ backgroundColor: config.bg, color: config.color }}
                           >
-                            {result.type}
+                            {t(`globalSearch.type${result.type.charAt(0).toUpperCase() + result.type.slice(1)}`)}
                           </span>
                         </div>
                         <p 

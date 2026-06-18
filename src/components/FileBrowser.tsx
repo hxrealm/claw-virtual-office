@@ -520,7 +520,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
 
       {/* New Folder input */}
       {showNewFolder && (
-        <div style={{ display: "flex", gap: "0.5rem", padding: "0.75rem 1rem", borderBottom: "1px solid var(--border)", backgroundColor: "var(--card-elevated)" }}>
+        <div style={{ display: "flex", gap: "0.5rem", padding: "0.75rem 1rem", borderBottom: "1px solid var(--border)", backgroundColor: "var(--card-elevated)", minWidth: 0 }}>
           <Folder className="w-4 h-4 mt-1.5" style={{ color: "#F59E0B", flexShrink: 0 }} />
           <input
             autoFocus
@@ -537,7 +537,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
 
       {/* New File input */}
       {showNewFile && (
-        <div style={{ display: "flex", gap: "0.5rem", padding: "0.75rem 1rem", borderBottom: "1px solid var(--border)", backgroundColor: "var(--card-elevated)" }}>
+        <div style={{ display: "flex", gap: "0.5rem", padding: "0.75rem 1rem", borderBottom: "1px solid var(--border)", backgroundColor: "var(--card-elevated)", minWidth: 0 }}>
           <File className="w-4 h-4 mt-1.5" style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
           <input
             autoFocus
@@ -563,6 +563,7 @@ export function FileBrowser({ workspace, path, onNavigate, viewMode = "list" }: 
           outlineOffset: "-2px",
           transition: "outline 0.2s",
           minHeight: "100px",
+          overflowX: "hidden",
         }}
       >
         {items.length === 0 && !dragging && (

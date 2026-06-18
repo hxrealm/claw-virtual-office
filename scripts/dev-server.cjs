@@ -260,7 +260,7 @@ async function main() {
       process.exit(buildCode);
     }
 
-    const bindHost = process.env.MC_BIND_HOST || '127.0.0.1';
+    const bindHost = process.env.MC_BIND_HOST || '0.0.0.0';
     const smokeHost = bindHost === '0.0.0.0' ? '127.0.0.1' : bindHost;
     const internalPort = String(Number(publicPort) + 10);
     const internalArgs = ['start', '-H', bindHost, '-p', internalPort];
@@ -357,7 +357,7 @@ async function main() {
   }
 
   console.log('[dev-server] using webpack dev server');
-  process.exit(await runNext(['dev', '--webpack', '-H', process.env.MC_BIND_HOST || '127.0.0.1', ...extraArgs], nextEnv));
+  process.exit(await runNext(['dev', '--webpack', '-H', process.env.MC_BIND_HOST || '0.0.0.0', ...extraArgs], nextEnv));
 }
 
 if (require.main === module) {

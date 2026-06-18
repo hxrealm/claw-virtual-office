@@ -8,6 +8,35 @@ export const dynamic = "force-dynamic";
 
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || join(homedir(), ".openclaw");
 
+/** Parse IDENTITY.md from a workspace directory */
+function parseIdentityMd(workspacePath: string): { name?: string; emoji?: string; vibe?: string; avatar?: string } {
+  try {
+    const content = readFileSync(join(workspacePath, "IDENTITY.md"), "utf-8");
+    const result: { name?: string; emoji?: string; vibe?: string; avatar?: string } = {};
+    for (const line of content.split("\n")) {
+      const nameMatch = line.match(/^-\s*Name:\s*(.+)/);
+      const emojiMatch = line.match(/^-\s*Emoji:\s*(.+)/);
+      const vibeMatch = line.match(/^-\s*Vibe:\s*(.+)/);
+      const avatarMatch = line.match(/^-\s*Avatar:\s*(.+)/);
+      if (nameMatch) result.name = nameMatch[1].trim();
+      if (emojiMatch) result.emoji = emojiMatch[1].trim();
+      if (vibeMatch) result.vibe = vibeMatch[1].trim();
+      if (avatarMatch) result.avatar = avatarMatch[1].trim();
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+/** Resolve agent workspace path from openclaw.json agent config */
+function getAgentWorkspace(agent: any): string | null {
+  if (agent.workspace) return agent.workspace;
+  if (agent.id === "main") return join(OPENCLAW_DIR, "workspace");
+  const workspaceDir = join(OPENCLAW_DIR, `workspace-${agent.id}`);
+  try { statSync(workspaceDir); return workspaceDir; } catch { return null; }
+}
+
 interface AgentState {
   isActive: boolean;
   currentTask: string;
@@ -215,17 +244,24 @@ export async function GET() {
         }
       }
 
-      // Resolve emoji & color from agent config, with smart fallback
-      const emoji = agent.ui?.emoji || resolveAgentEmoji(agent.name || agent.id, undefined, agent.id);
+      // Resolve identity from IDENTITY.md (highest priority), then openclaw.json, then fallback
+      const workspacePath = getAgentWorkspace(agent);
+      const identity = workspacePath ? parseIdentityMd(workspacePath) : {};
+      const emoji = identity.emoji
+        || agent.ui?.emoji
+        || resolveAgentEmoji(identity.name || agent.name || agent.id, undefined, agent.id);
       const color = agent.ui?.color || "#666666";
-      const avatar = agent.ui?.avatar || null;
+      const avatar = identity.avatar || agent.ui?.avatar || identity.emoji || null;
+      const displayName = identity.name || agent.name || agent.id;
+      const vibe = identity.vibe || agent.ui?.vibe || null;
 
       return {
         id: agent.id,
-        name: agent.name || agent.id,
+        name: displayName,
         emoji,
         color,
         avatar,
+        vibe,
         model,
         currentTask: taskHint || state.currentTask,
         isActive: state.isActive,

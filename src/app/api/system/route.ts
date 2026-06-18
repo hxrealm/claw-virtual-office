@@ -169,7 +169,7 @@ export async function POST(request: Request) {
         getEnvVar(envContent, LEGACY_PASSWORD_KEY);
 
       if (!storedPassword) {
-        return NextResponse.json({ error: 'Mission Control password is not configured' }, { status: 500 });
+        return NextResponse.json({ error: 'Claw Virtual Office password is not configured' }, { status: 500 });
       }
       
       if (storedPassword !== currentPassword) {

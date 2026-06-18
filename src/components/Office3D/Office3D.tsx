@@ -2,87 +2,49 @@
 
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import { AGENTS } from './agentsConfig';
 import type { AgentConfig, AgentState } from './agentsConfig';
-import AgentDesk from './AgentDesk';
-import AgentAvatar from './AgentAvatar';
-import RoundTable from './RoundTable';
-import Floor from './Floor';
-import Walls from './Walls';
 import Lights from './Lights';
 import { officeThemes, type OfficeTheme } from './officeTheme';
 import AgentPanel from './AgentPanel';
 import AgentStatusBar from './AgentStatusBar';
 import AgentListPanel from './AgentListPanel';
 import LiveActivityPanel from './LiveActivityPanel';
+import PerspectiveSwitcher from './PerspectiveSwitcher';
 import FirstPersonControls from './FirstPersonControls';
-import CherryBlossomGarden from './CherryBlossomGarden';
-import ClawTeamOffice from './ClawTeamOffice';
-import type { CTMember } from './ClawTeamOffice';
-import BreakRoom from './BreakRoom';
-import StudyCorner from './StudyCorner';
-import FoldingScreen from './FoldingScreen';
-import TVScreen from './TVScreen';
-import WallClock from './WallClock';
-import CeilingBeams from './CeilingBeams';
-import CoffeeMachine from './CoffeeMachine';
-import FileCabinet from './FileCabinet';
-import PlantPot from './PlantPot';
+import OpcScene from './OpcScene';
+import {
+  OPC_CAMERA_PRESETS,
+  OPC_MAIN_EXECUTIVE_DESK_SLOT,
+  OPC_MAIN_DESK_SLOTS,
+  OPC_REGULAR_DESK_SLOTS,
+  OPC_REST_SLOTS,
+} from './opcOfficeConfig';
+import type { OpcCameraPreset } from './opcOfficeConfig';
 
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { useTranslation } from "@/i18n/context";
 
-const EMPTY_CLAWTEAM_SUMMARY = { pending: 0, in_progress: 0, completed: 0, blocked: 0 };
-const ACTIVE_CLAWTEAM_REFRESH_MS = 10000;
-const IDLE_CLAWTEAM_REFRESH_MS = 30000;
 const OFFICE_RENDER_TICK_MS = 1000 / 30;
 const OFFICE_CAMERA_QUERY_PARAM = 'officeCamera';
 const OFFICE_QA_QUERY_PARAM = 'officeAvatarDebug';
-const DEFAULT_OFFICE_CAMERA_PRESET_ID = 'default';
-const BREAKROOM_OFFICE_CAMERA_PRESET_ID = 'breakroom';
-
-type OfficeCameraPreset = {
-  id: typeof DEFAULT_OFFICE_CAMERA_PRESET_ID | typeof BREAKROOM_OFFICE_CAMERA_PRESET_ID;
-  camera: {
-    position: [number, number, number];
-    fov: number;
-  };
-  orbitTarget: [number, number, number];
-};
-
-const OFFICE_CAMERA_PRESETS: Record<OfficeCameraPreset['id'], OfficeCameraPreset> = {
-  default: {
-    id: DEFAULT_OFFICE_CAMERA_PRESET_ID,
-    camera: { position: [-16, 16, 28], fov: 60 },
-    orbitTarget: [-7, 0, 0.5],
-  },
-  breakroom: {
-    id: BREAKROOM_OFFICE_CAMERA_PRESET_ID,
-    camera: { position: [6.8, 6.4, 14.2], fov: 42 },
-    orbitTarget: [10.9, 1.1, 7.1],
-  },
-};
-
-function getOfficeCameraPreset(presetId: string | null): OfficeCameraPreset {
-  if (presetId === BREAKROOM_OFFICE_CAMERA_PRESET_ID) {
-    return OFFICE_CAMERA_PRESETS.breakroom;
-  }
-
-  return OFFICE_CAMERA_PRESETS.default;
+const DEFAULT_OFFICE_CAMERA_PRESET_ID = 'entrance';
+function getOfficeCameraPreset(presetId: string | null): OpcCameraPreset {
+  return OPC_CAMERA_PRESETS[presetId || DEFAULT_OFFICE_CAMERA_PRESET_ID] || OPC_CAMERA_PRESETS[DEFAULT_OFFICE_CAMERA_PRESET_ID];
 }
 
 function isOfficeQaEnabled(search: string): boolean {
   return new URLSearchParams(search).get(OFFICE_QA_QUERY_PARAM) === '1';
 }
 
-function getOfficeCameraPresetFromWindow(): OfficeCameraPreset {
+function getOfficeCameraPresetFromWindow(): OpcCameraPreset {
   if (typeof window === 'undefined') {
-    return OFFICE_CAMERA_PRESETS.default;
+    return OPC_CAMERA_PRESETS[DEFAULT_OFFICE_CAMERA_PRESET_ID];
   }
 
   if (!isOfficeQaEnabled(window.location.search)) {
-    return OFFICE_CAMERA_PRESETS.default;
+    return OPC_CAMERA_PRESETS[DEFAULT_OFFICE_CAMERA_PRESET_ID];
   }
 
   const presetId = new URLSearchParams(window.location.search).get(OFFICE_CAMERA_QUERY_PARAM);
@@ -142,7 +104,8 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
   const [controlMode] = useState<'orbit' | 'fps'>('orbit');
   const isMobile = useIsMobile();
   const { t } = useTranslation();
-  const [officeCameraPreset, setOfficeCameraPreset] = useState<OfficeCameraPreset>(() => getOfficeCameraPresetFromWindow());
+  const [officeCameraPreset, setOfficeCameraPreset] = useState<OpcCameraPreset>(() => getOfficeCameraPresetFromWindow());
+  const [isFullscreenMode, setIsFullscreenMode] = useState(false);
   const [isOfficeQaMode, setIsOfficeQaMode] = useState<boolean>(() => (
     typeof window !== 'undefined' && isOfficeQaEnabled(window.location.search)
   ));
@@ -151,12 +114,6 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
     id,
     status: 'idle',
   });
-
-  // ClawTeam state
-  const [clawTeamMembers, setClawTeamMembers] = useState<CTMember[]>([]);
-  const [clawTeamSummary, setClawTeamSummary] = useState(EMPTY_CLAWTEAM_SUMMARY);
-  const [clawTeamName, setClawTeamName] = useState('');
-  const clawTeamPollTimeoutRef = useRef<number | null>(null);
 
   const [configuredAgentIds, setConfiguredAgentIds] = useState<Set<string>>(new Set(AGENTS.map(a => a.id)));
   const [configuredAgentMeta, setConfiguredAgentMeta] = useState<Record<string, { name: string; emoji: string; color: string; avatar?: string | null }>>({});
@@ -184,7 +141,6 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
       const apiName = meta?.name;
 
       if (existing) {
-        // Use hardcoded positions but override name/emoji/color/avatar from API if available
         if (!apiName && !meta?.emoji && !meta?.color && !meta?.avatar) return existing;
         return {
           ...existing,
@@ -195,12 +151,22 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
         };
       }
 
-      // Fallback: generate a basic config for an agent not in the hardcoded AGENTS list.
-      // Reuse unused hardcoded positions to avoid overlapping.
       const fallbackDesk = unusedPositions[fallbackIdx++];
       const pos = fallbackDesk
-        ? { desk: fallbackDesk.deskPosition, seat: fallbackDesk.seatPosition, table: fallbackDesk.tablePosition, face: fallbackDesk.faceDirection }
-        : { desk: [0, 0, 5.5] as [number,number,number], seat: [0, 0.62, 6.2] as [number,number,number], table: [0, 0.6, 1.3] as [number,number,number], face: 0 };
+        ? {
+            desk: fallbackDesk.deskPosition,
+            seat: fallbackDesk.seatPosition,
+            work: fallbackDesk.workPosition ?? fallbackDesk.seatPosition,
+            table: fallbackDesk.tablePosition,
+            face: fallbackDesk.faceDirection,
+          }
+        : {
+            desk: [0, 0, 5.5] as [number, number, number],
+            seat: [0, 0.62, 6.2] as [number, number, number],
+            work: [0, 0.62, 6.2] as [number, number, number],
+            table: [0, 0.6, 1.3] as [number, number, number],
+            face: 0,
+          };
 
       return {
         id,
@@ -209,6 +175,7 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
         avatar: meta?.avatar || undefined,
         deskPosition: pos.desk,
         seatPosition: pos.seat,
+        workPosition: pos.work,
         tablePosition: pos.table,
         faceDirection: pos.face,
         color: meta?.color || '#666666',
@@ -217,6 +184,120 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
       };
     });
   })();
+
+ const allOfficeAgents: AgentConfig[] = useMemo(() => {
+   const mainSlot = OPC_MAIN_EXECUTIVE_DESK_SLOT;
+   const regularSlots = OPC_REGULAR_DESK_SLOTS;
+   let regularSlotIndex = 0;
+
+   return visibleAgents.map((agent) => {
+     const isMain = agent.id === 'main';
+     const slot = isMain
+       ? mainSlot
+       : regularSlots[Math.min(regularSlotIndex++, regularSlots.length - 1)];
+
+     return {
+       ...agent,
+       seatCode: isMain ? undefined : String(regularSlotIndex),
+       deskPosition: slot.deskPosition,
+       seatPosition: slot.seatPosition,
+       workPosition: slot.workPosition ?? slot.seatPosition,
+       tablePosition: slot.tablePosition,
+       faceDirection: slot.faceDirection,
+       position: slot.deskPosition,
+       isMain,
+       scale: 1,
+     };
+   });
+ }, [visibleAgents]);
+
+ const opcAgents: AgentConfig[] = useMemo(() => {
+   const mainSlot = OPC_MAIN_EXECUTIVE_DESK_SLOT;
+   const regularSlots = OPC_REGULAR_DESK_SLOTS;
+   const maxVisibleSleepingAgents = Math.min(12, OPC_REST_SLOTS.length);
+   const mainAgent = allOfficeAgents.find((agent) => agent.id === 'main');
+   const regularAgents = allOfficeAgents.filter((agent) => agent.id !== 'main');
+   const statusPriority = (status: AgentState['status']) => {
+     switch (status) {
+       case 'working':
+         return 0;
+       case 'thinking':
+         return 1;
+       case 'error':
+         return 2;
+       case 'idle':
+         return 3;
+       case 'sleeping':
+       default:
+         return 4;
+     }
+   };
+
+   const activeRegularAgents = regularAgents
+     .filter((agent) => (agentStates[agent.id]?.status ?? 'idle') !== 'sleeping')
+     .sort((left, right) => {
+       const leftState = agentStates[left.id]?.status ?? 'idle';
+       const rightState = agentStates[right.id]?.status ?? 'idle';
+       return statusPriority(leftState) - statusPriority(rightState) || left.name.localeCompare(right.name);
+     })
+     .slice(0, regularSlots.length);
+
+   const sleepingRegularAgents = regularAgents
+     .filter((agent) => (agentStates[agent.id]?.status ?? 'idle') === 'sleeping')
+     .sort((left, right) => left.name.localeCompare(right.name))
+     .slice(0, maxVisibleSleepingAgents);
+
+   const activeAssigned = activeRegularAgents.map((agent, index) => {
+     const slot = regularSlots[index];
+     return {
+       ...agent,
+       seatCode: String(index + 1),
+       deskPosition: slot.deskPosition,
+       seatPosition: slot.seatPosition,
+       workPosition: slot.workPosition ?? slot.seatPosition,
+       tablePosition: slot.tablePosition,
+       faceDirection: slot.faceDirection,
+       position: slot.deskPosition,
+       scale: 1,
+     };
+   });
+
+   const sleepingAssigned = sleepingRegularAgents.map((agent, index) => {
+     const restSlot = OPC_REST_SLOTS[index];
+     const fallbackDeskSlot = regularSlots[index % regularSlots.length];
+     return {
+       ...agent,
+       seatCode: undefined,
+       deskPosition: fallbackDeskSlot.deskPosition,
+       seatPosition: fallbackDeskSlot.seatPosition,
+       workPosition: fallbackDeskSlot.workPosition ?? fallbackDeskSlot.seatPosition,
+       tablePosition: fallbackDeskSlot.tablePosition,
+       restPosition: restSlot.position,
+       restRotation: restSlot.rotation,
+       restPose: restSlot.pose,
+       faceDirection: fallbackDeskSlot.faceDirection,
+         position: restSlot.position,
+         scale: 1,
+       };
+   });
+
+   const mainAssigned = mainAgent
+     ? [{
+         ...mainAgent,
+         seatCode: undefined,
+         deskPosition: mainSlot.deskPosition,
+         seatPosition: mainSlot.seatPosition,
+         workPosition: mainSlot.workPosition ?? mainSlot.seatPosition,
+         tablePosition: mainSlot.tablePosition,
+         faceDirection: mainSlot.faceDirection,
+         position: mainSlot.deskPosition,
+         isMain: true,
+         scale: 1,
+       }]
+     : [];
+
+   return [...activeAssigned, ...sleepingAssigned, ...mainAssigned];
+  }, [agentStates, allOfficeAgents]);
 
   const fetchAgentStates = useCallback(async () => {
     try {
@@ -280,6 +361,7 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
             totalTokens: a.totalTokens ?? prev[id]?.totalTokens,
             lastActivity: a.lastSeen ? new Date(a.lastSeen).toISOString() : prev[id]?.lastActivity,
             recentSessions: a.recentSessions ?? prev[id]?.recentSessions,
+            vibe: a.vibe || prev[id]?.vibe,
           };
         }
         return next;
@@ -324,113 +406,16 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
     };
   }, [fetchAgentStates]);
 
-  // Fetch ClawTeam data
-  const clearClawTeamPollTimeout = useCallback(() => {
-    if (clawTeamPollTimeoutRef.current !== null) {
-      window.clearTimeout(clawTeamPollTimeoutRef.current);
-      clawTeamPollTimeoutRef.current = null;
-    }
-  }, []);
-
-  const fetchClawTeam = useCallback(async (): Promise<boolean> => {
-    try {
-      const res = await fetch('/api/clawteam');
-      if (!res.ok) return false;
-      const data = await res.json();
-      if (!data.active || !data.teams?.length) {
-        setClawTeamMembers([]);
-        setClawTeamSummary(EMPTY_CLAWTEAM_SUMMARY);
-        setClawTeamName('');
-        return false;
-      }
-
-      // Merge all teams (Mac + PC) into a single view
-      const allMembers: CTMember[] = [];
-      const mergedSummary = { pending: 0, in_progress: 0, completed: 0, blocked: 0 };
-      const teamNames: string[] = [];
-
-      for (const team of data.teams) {
-        teamNames.push(team.teamName);
-        const summary = team.taskSummary || { pending: 0, in_progress: 0, completed: 0, blocked: 0 };
-        mergedSummary.pending += summary.pending;
-        mergedSummary.in_progress += summary.in_progress;
-        mergedSummary.completed += summary.completed;
-        mergedSummary.blocked += summary.blocked;
-
-        const inProgressOwners = new Set(
-          (team.tasks?.in_progress || []).map((t: { owner: string }) => t.owner)
-        );
-
-        for (const m of (team.members || [])) {
-          allMembers.push({
-            name: m.name,
-            agentType: m.agentType,
-            status: inProgressOwners.has(m.name) ? 'working' as const : 'idle' as const,
-            color: ['#FF9800', '#03A9F4', '#4CAF50', '#E91E63', '#9C27B0', '#00BCD4', '#FF5722', '#607D8B'][allMembers.length % 8],
-            origin: m.origin || team.origin || 'mac',
-            originLabel: m.originLabel || team.originLabel || '🍎',
-          });
-        }
-      }
-
-      setClawTeamName(teamNames.join(' + '));
-      setClawTeamSummary(mergedSummary);
-      setClawTeamMembers(allMembers);
-      return true;
-    } catch {
-      setClawTeamMembers([]);
-      setClawTeamSummary(EMPTY_CLAWTEAM_SUMMARY);
-      setClawTeamName('');
-      return false;
-    }
-  }, []);
-
   useEffect(() => {
-    let cancelled = false;
-
-    const scheduleNextPoll = (delay: number) => {
-      clearClawTeamPollTimeout();
-      if (cancelled) {
-        return;
-      }
-
-      clawTeamPollTimeoutRef.current = window.setTimeout(() => {
-        void pollClawTeam();
-      }, delay);
+    const handleFullscreenChange = () => {
+      setIsFullscreenMode(document.fullscreenElement?.classList.contains('office-3d-root') ?? false);
     };
 
-    const pollClawTeam = async () => {
-      if (cancelled) {
-        return;
-      }
-
-      if (document.hidden) {
-        scheduleNextPoll(IDLE_CLAWTEAM_REFRESH_MS);
-        return;
-      }
-
-      const hasLiveClawTeam = await fetchClawTeam();
-      scheduleNextPoll(hasLiveClawTeam ? ACTIVE_CLAWTEAM_REFRESH_MS : IDLE_CLAWTEAM_REFRESH_MS);
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        clearClawTeamPollTimeout();
-        return;
-      }
-
-      void pollClawTeam();
-    };
-
-    void pollClawTeam();
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
     return () => {
-      cancelled = true;
-      clearClawTeamPollTimeout();
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
-  }, [clearClawTeamPollTimeout, fetchClawTeam]);
+  }, []);
 
   const handleDeskClick = (agentId: string) => {
     setSelectedAgent(agentId);
@@ -442,8 +427,34 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
 
   const handleCloseModal = () => setInteractionModal(null);
 
+  const handleSwitchPerspective = (preset: OpcCameraPreset) => {
+    setOfficeCameraPreset(preset);
+  };
+
+  const handleToggleFullscreen = async () => {
+    if (typeof document === 'undefined') return;
+
+    const root = document.querySelector('.office-3d-root') as HTMLElement | null;
+
+    if (isFullscreenMode) {
+      setIsFullscreenMode(false);
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => undefined);
+      }
+      return;
+    }
+
+    setIsFullscreenMode(true);
+    if (root?.requestFullscreen) {
+      await root.requestFullscreen().catch(() => undefined);
+    }
+  };
+
+  const rootOffsetClass = isMobile || isFullscreenMode ? 'left-0' : 'left-[68px]';
+  const rootPaddingClass = isMobile && !isFullscreenMode ? 'pb-16' : '';
+
   return (
-    <div className={`office-3d-root fixed top-0 bottom-0 right-0 z-0 ${isMobile ? 'left-0 pb-16' : 'left-[68px]'}`} style={{ backgroundColor: th.background }} suppressHydrationWarning>
+    <div className={`office-3d-root fixed top-0 bottom-0 right-0 z-0 ${rootOffsetClass} ${rootPaddingClass}`} style={{ backgroundColor: th.background }} suppressHydrationWarning>
       <Canvas
         key={`office-canvas-${officeCameraPreset.id}`}
         camera={officeCameraPreset.camera}
@@ -464,64 +475,13 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
           </mesh>
         }>
           <Lights theme={theme} />
-          <Floor theme={theme} />
-          <Walls theme={theme} />
-
-          {/* Central display table */}
-          <RoundTable />
-
-          {/* === Cherry Blossom Garden (connecting two buildings) === */}
-          <CherryBlossomGarden />
-
-          {/* === ClawTeam Outsourcing Office === */}
-          <ClawTeamOffice
-            members={clawTeamMembers}
-            taskSummary={clawTeamSummary}
-            teamName={clawTeamName}
+          <OpcScene
+            theme={theme}
+            agents={opcAgents}
+            agentStates={agentStates}
+            selectedAgent={selectedAgent}
+            onDeskClick={handleDeskClick}
           />
-
-          <BreakRoom />
-          <StudyCorner />
-          <FoldingScreen />
-          <CeilingBeams />
-
-          {/* Large TV - on the back wall in front of agent desks */}
-          <TVScreen />
-
-          {/* Coffee station */}
-          <CoffeeMachine position={[9.3, 0, 5.2]} />
-
-          {/* File cabinet near study corner */}
-          <FileCabinet position={[-12, 0, -3.5]} />
-
-          {/* Zone boundary planters */}
-          <PlantPot position={[-5, 0, -4]} />
-          <PlantPot position={[5, 0, -4]} />
-          <PlantPot position={[-4, 0, 3]} />
-          <PlantPot position={[4, 0, 3]} />
-
-          {/* Large Apple-style clock - above the ceiling */}
-          <WallClock position={[0, 16, -30]} />
-
-          {/* Agent Desks */}
-          {visibleAgents.map((agent) => (
-            <AgentDesk
-              key={agent.id}
-              agent={agent}
-              state={agentStates[agent.id] ?? defaultState(agent.id)}
-              onClick={() => handleDeskClick(agent.id)}
-              isSelected={selectedAgent === agent.id}
-            />
-          ))}
-
-          {/* Agent Avatars */}
-          {visibleAgents.map((agent) => (
-            <AgentAvatar
-              key={`avatar-${agent.id}`}
-              agent={agent}
-              state={agentStates[agent.id] ?? defaultState(agent.id)}
-            />
-          ))}
 
           {controlMode === 'orbit' || isMobile ? (
             <OrbitControls
@@ -540,35 +500,50 @@ export default function Office3D({ theme = 'day' as OfficeTheme }: { theme?: Off
         </Suspense>
       </Canvas>
 
+      {!isMobile && (
+        <>
+          {!isFullscreenMode && !selectedAgent ? (
+            <div className="pointer-events-auto absolute top-4 right-4 z-[80]">
+              <LiveActivityPanel />
+            </div>
+          ) : null}
+          <PerspectiveSwitcher
+            currentPresetId={officeCameraPreset.id}
+            onSwitch={handleSwitchPerspective}
+            isFullscreen={isFullscreenMode}
+            onToggleFullscreen={() => void handleToggleFullscreen()}
+          />
+        </>
+      )}
+
       {/* Agent detail panel */}
-      {selectedAgent && visibleAgents.some(a => a.id === selectedAgent) && (
+      {selectedAgent && opcAgents.some(a => a.id === selectedAgent) && (
         <AgentPanel
-          agent={visibleAgents.find(a => a.id === selectedAgent)!}
+          agent={allOfficeAgents.find(a => a.id === selectedAgent) ?? opcAgents.find(a => a.id === selectedAgent)!}
           state={agentStates[selectedAgent] ?? defaultState(selectedAgent)}
           onClose={handleClosePanel}
         />
       )}
 
       {/* Left Agent List Panel - hidden on mobile */}
-      {!isMobile && (
+      {!isMobile && !isFullscreenMode && (
         <AgentListPanel
-          agents={visibleAgents}
+          agents={allOfficeAgents}
           agentStates={agentStates}
           selectedAgent={selectedAgent}
           onSelectAgent={handleDeskClick}
         />
       )}
 
-      {/* Right Live Activity Panel - hidden on mobile */}
-      {!selectedAgent && !isMobile && <LiveActivityPanel />}
-
       {/* Bottom Agent Status Bar */}
-      <AgentStatusBar
-        agents={visibleAgents}
-        agentStates={agentStates}
-        selectedAgent={selectedAgent}
-        onSelectAgent={handleDeskClick}
-      />
+      {!isFullscreenMode ? (
+        <AgentStatusBar
+          agents={allOfficeAgents}
+          agentStates={agentStates}
+          selectedAgent={selectedAgent}
+          onSelectAgent={handleDeskClick}
+        />
+      ) : null}
 
       {/* Object interaction modal */}
       {interactionModal && (

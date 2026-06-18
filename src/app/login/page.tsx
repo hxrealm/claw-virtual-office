@@ -6,7 +6,7 @@ import { Terminal, Lock, AlertCircle } from "lucide-react";
 import { useTranslation } from "@/i18n/context";
 
 function LoginForm() {
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState(() => process.env.NEXT_PUBLIC_LOGIN_PASSWORD_PREFILL || "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -65,7 +65,7 @@ function LoginForm() {
               letterSpacing: '-0.5px'
             }}
           >
-            {process.env.NEXT_PUBLIC_APP_TITLE || "Mission Control"}
+            {process.env.NEXT_PUBLIC_APP_TITLE || "Claw Virtual Office"}
           </h1>
         </div>
         <p
@@ -123,14 +123,6 @@ function LoginForm() {
           {loading ? t("login.verifying") : t("login.signIn")}
         </button>
       </form>
-
-      {/* Footer */}
-      <p
-        className="text-center text-xs mt-6"
-        style={{ color: 'var(--text-muted)' }}
-      >
-        {process.env.NEXT_PUBLIC_APP_TITLE || "Mission Control"}
-      </p>
     </div>
   );
 }

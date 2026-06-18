@@ -15,6 +15,8 @@ interface Workspace {
   emoji: string;
   path: string;
   agentName?: string;
+  avatar?: string;
+  vibe?: string;
 }
 
 function findFirstFile(nodes: FileNode[]): FileNode | null {
@@ -181,11 +183,11 @@ export default function MemoryPage() {
         {/* ── LEFT SIDEBAR: Workspace list ────────────────────────────────── */}
         <aside
           style={{
-            width: "220px",
+            width: "240px",
             flexShrink: 0,
             borderRight: "1px solid var(--border)",
-            overflowY: "auto",
-            padding: "16px 0",
+            overflow: "hidden auto",
+            padding: "12px 0",
             backgroundColor: "var(--surface, var(--card))",
           }}
         >
@@ -195,7 +197,7 @@ export default function MemoryPage() {
               fontWeight: 700,
               letterSpacing: "0.08em",
               color: "var(--text-muted)",
-              padding: "0 16px 8px",
+              padding: "4px 16px 10px",
               textTransform: "uppercase",
             }}
           >
@@ -209,17 +211,18 @@ export default function MemoryPage() {
                 key={workspace.id}
                 onClick={() => handleWorkspaceSelect(workspace.id)}
                 style={{
-                  width: "100%",
+                  width: "calc(100% - 16px)",
                   display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  padding: "9px 16px",
+                  alignItems: "flex-start",
+                  gap: "12px",
+                  padding: "10px 12px",
+                  margin: "1px 8px",
+                  borderRadius: "8px",
                   background: isSelected ? "var(--accent-soft)" : "transparent",
                   border: "none",
-                  borderLeft: isSelected ? "3px solid var(--accent)" : "3px solid transparent",
                   cursor: "pointer",
                   textAlign: "left",
-                  transition: "all 120ms ease",
+                  transition: "background 150ms ease",
                 }}
                 onMouseEnter={(e) => {
                   if (!isSelected) e.currentTarget.style.background = "var(--surface-hover, rgba(255,255,255,0.05))";
@@ -228,32 +231,54 @@ export default function MemoryPage() {
                   if (!isSelected) e.currentTarget.style.background = "transparent";
                 }}
               >
-                <span style={{ fontSize: "18px", lineHeight: 1, flexShrink: 0 }}>{workspace.emoji}</span>
-                <div style={{ minWidth: 0 }}>
+                {workspace.avatar ? (
+                  <img
+                    src={workspace.avatar}
+                    alt=""
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                      flexShrink: 0,
+                      marginTop: 1,
+                      border: isSelected ? "2px solid var(--accent)" : "2px solid var(--border)",
+                      transition: "border-color 150ms ease",
+                    }}
+                  />
+                ) : (
+                  <span style={{ fontSize: "22px", lineHeight: "32px", flexShrink: 0, width: 32, textAlign: "center" }}>
+                    {workspace.emoji}
+                  </span>
+                )}
+                <div style={{ minWidth: 0, flex: 1 }}>
                   <div
                     style={{
-                      fontFamily: "var(--font-heading)",
                       fontSize: "13px",
-                      fontWeight: isSelected ? 600 : 400,
+                      fontWeight: isSelected ? 600 : 500,
                       color: isSelected ? "var(--accent)" : "var(--text-primary)",
                       whiteSpace: "nowrap",
                       overflow: "hidden",
                       textOverflow: "ellipsis",
+                      lineHeight: "18px",
                     }}
                   >
                     {tAgentName(workspace.id, workspace.name)}
                   </div>
-                  {workspace.agentName && (
+                  {workspace.vibe && (
                     <div
+                      title={workspace.vibe}
                       style={{
                         fontSize: "11px",
                         color: "var(--text-muted)",
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
+                        marginTop: 2,
+                        lineHeight: "15px",
                       }}
                     >
-                      {workspace.agentName}
+                      {workspace.vibe}
                     </div>
                   )}
                 </div>
@@ -289,7 +314,7 @@ export default function MemoryPage() {
                       color: "var(--text-primary)",
                     }}
                   >
-                    {selectedWorkspaceData.name}
+                    {tAgentName(selectedWorkspaceData.id, selectedWorkspaceData.name)}
                   </span>
                   {selectedPath && (
                     <>
@@ -395,7 +420,9 @@ export default function MemoryPage() {
                     width: "230px",
                     flexShrink: 0,
                     borderRight: "1px solid var(--border)",
-                    overflowY: "auto",
+                    overflow: "hidden auto",
+                    minWidth: 0,
+                    padding: "10px 8px",
                   }}
                 >
                   {isLoading ? (

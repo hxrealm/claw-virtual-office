@@ -101,6 +101,12 @@
   --office-panel-text-muted: #8A8A94;
   --office-panel-chip: rgba(255, 255, 255, 0.06);
   --office-backdrop: rgba(0, 0, 0, 0.72);
+  --office-panel-shadow: 0 18px 40px rgba(2, 6, 23, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --office-accent: #fda4af;
+  --office-accent-soft: rgba(248, 113, 113, 0.12);
+  --office-accent-border: rgba(248, 113, 113, 0.22);
+  --office-camera-active: rgba(59, 130, 246, 0.16);
+  --office-camera-active-border: rgba(96, 165, 250, 0.32);
 }
 
 [data-theme="light"] {
@@ -141,7 +147,201 @@
   --office-panel-text-muted: #8E8E93;
   --office-panel-chip: rgba(29, 29, 31, 0.05);
   --office-backdrop: rgba(15, 23, 42, 0.28);
+  --office-panel-shadow: 0 16px 34px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --office-accent: #e11d48;
+  --office-accent-soft: rgba(225, 29, 72, 0.09);
+  --office-accent-border: rgba(225, 29, 72, 0.16);
+  --office-camera-active: rgba(10, 132, 255, 0.1);
+  --office-camera-active-border: rgba(10, 132, 255, 0.18);
 
+}
+
+/* ============================================
+   Style: Trendy (潮流) — Cyberpunk / Neon Modern
+   ============================================ */
+
+[data-style="trendy"] {
+  /* Dark mode: deep purple-black with magenta accent */
+  --bg: #0c0518;
+  --background: #0c0518;
+  --foreground: #f0e8ff;
+  --surface: #1a0d2e;
+  --surface-elevated: #241540;
+  --surface-hover: #301d52;
+  --card: #1a0d2e;
+  --card-elevated: #241540;
+  --border: #2d1b50;
+  --border-strong: #3d2568;
+  --accent: #d946ef;
+  --accent-soft: rgba(217, 70, 239, 0.14);
+  --accent-hover: #e879f9;
+  --text-primary: #f0e8ff;
+  --text-secondary: #a899c8;
+  --text-muted: #685a88;
+  --shadow-sm: 0 1px 2px rgba(192, 38, 211, 0.18);
+  --shadow-md: 0 4px 8px rgba(192, 38, 211, 0.24);
+  --settings-panel-bg: rgba(26, 13, 46, 0.8);
+  --settings-panel-border: rgba(45, 27, 80, 0.9);
+  --settings-item-bg: rgba(36, 21, 64, 0.9);
+  --settings-item-border: rgba(61, 37, 104, 0.9);
+  --settings-icon-bg: rgba(217, 70, 239, 0.14);
+  --settings-footer-bg: rgba(26, 13, 46, 0.6);
+  --office-panel-bg: rgba(12, 5, 24, 0.76);
+  --office-panel-bg-strong: rgba(18, 8, 36, 0.88);
+  --office-panel-hover: rgba(217, 70, 239, 0.08);
+  --office-panel-active: rgba(217, 70, 239, 0.14);
+  --office-panel-border: rgba(192, 38, 211, 0.12);
+  --office-panel-divider: rgba(192, 38, 211, 0.1);
+  --office-panel-text: #f0e8ff;
+  --office-panel-text-secondary: #c4a8e8;
+  --office-panel-text-muted: #9888b8;
+  --office-panel-chip: rgba(217, 70, 239, 0.08);
+  --office-backdrop: rgba(12, 5, 24, 0.82);
+  --office-panel-shadow: 0 18px 40px rgba(12, 5, 24, 0.32), inset 0 1px 0 rgba(217, 70, 239, 0.08);
+  --office-accent: #e879f9;
+  --office-accent-soft: rgba(232, 121, 249, 0.12);
+  --office-accent-border: rgba(232, 121, 249, 0.24);
+  --office-camera-active: rgba(217, 70, 239, 0.18);
+  --office-camera-active-border: rgba(217, 70, 239, 0.34);
+}
+
+[data-style="trendy"][data-theme="light"] {
+  /* Light mode: bright near-white with purple tint + magenta accent */
+  --bg: #f8f6ff;
+  --background: #f8f6ff;
+  --foreground: #1d1828;
+  --surface: #f5f2ff;
+  --surface-elevated: #ede8f8;
+  --surface-hover: #e4dcf2;
+  --card: #f5f2ff;
+  --card-elevated: #ede8f8;
+  --border: #d8d0e8;
+  --border-strong: #c0b8d8;
+  --accent: #c026d3;
+  --accent-soft: rgba(192, 38, 211, 0.08);
+  --accent-hover: #d946ef;
+  --text-primary: #1d1828;
+  --text-secondary: #5a4d78;
+  --text-muted: #9888b8;
+  --shadow-sm: 0 1px 2px rgba(124, 58, 237, 0.08);
+  --shadow-md: 0 4px 6px rgba(124, 58, 237, 0.10);
+  --settings-panel-bg: rgba(255, 255, 255, 0.9);
+  --settings-panel-border: rgba(216, 208, 232, 0.9);
+  --settings-item-bg: rgba(245, 242, 255, 0.95);
+  --settings-item-border: rgba(216, 208, 232, 0.85);
+  --settings-icon-bg: rgba(192, 38, 211, 0.08);
+  --settings-footer-bg: rgba(255, 255, 255, 0.7);
+  --office-panel-bg: rgba(255, 255, 255, 0.76);
+  --office-panel-bg-strong: rgba(255, 255, 255, 0.9);
+  --office-panel-hover: rgba(124, 58, 237, 0.05);
+  --office-panel-active: rgba(192, 38, 211, 0.1);
+  --office-panel-border: rgba(124, 58, 237, 0.1);
+  --office-panel-divider: rgba(124, 58, 237, 0.08);
+  --office-panel-text: #1d1828;
+  --office-panel-text-secondary: #5a4d78;
+  --office-panel-text-muted: #9888b8;
+  --office-panel-chip: rgba(124, 58, 237, 0.06);
+  --office-backdrop: rgba(30, 20, 50, 0.32);
+  --office-panel-shadow: 0 16px 34px rgba(124, 58, 237, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --office-accent: #c026d3;
+  --office-accent-soft: rgba(192, 38, 211, 0.08);
+  --office-accent-border: rgba(192, 38, 211, 0.16);
+  --office-camera-active: rgba(192, 38, 211, 0.12);
+  --office-camera-active-border: rgba(192, 38, 211, 0.2);
+}
+
+/* ============================================
+   Style: Business (商务) — Professional Corporate
+   ============================================ */
+
+[data-style="business"] {
+  /* Dark mode: charcoal/slate with gold/brass accent */
+  --bg: #0d1117;
+  --background: #0d1117;
+  --foreground: #e6edf3;
+  --surface: #1a202c;
+  --surface-elevated: #242d3a;
+  --surface-hover: #2d3748;
+  --card: #1a202c;
+  --card-elevated: #242d3a;
+  --border: #2d3a4a;
+  --border-strong: #3d4d60;
+  --accent: #ca8a04;
+  --accent-soft: rgba(202, 138, 4, 0.12);
+  --accent-hover: #eab308;
+  --text-primary: #e6edf3;
+  --text-secondary: #8b9db5;
+  --text-muted: #5a6a80;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.36);
+  --settings-panel-bg: rgba(26, 32, 44, 0.8);
+  --settings-panel-border: rgba(45, 58, 74, 0.9);
+  --settings-item-bg: rgba(36, 45, 58, 0.9);
+  --settings-item-border: rgba(61, 77, 96, 0.9);
+  --settings-icon-bg: rgba(202, 138, 4, 0.12);
+  --settings-footer-bg: rgba(26, 32, 44, 0.6);
+  --office-panel-bg: rgba(13, 17, 23, 0.76);
+  --office-panel-bg-strong: rgba(20, 26, 36, 0.88);
+  --office-panel-hover: rgba(202, 138, 4, 0.06);
+  --office-panel-active: rgba(202, 138, 4, 0.12);
+  --office-panel-border: rgba(202, 138, 4, 0.1);
+  --office-panel-divider: rgba(202, 138, 4, 0.08);
+  --office-panel-text: #e6edf3;
+  --office-panel-text-secondary: #9db0c8;
+  --office-panel-text-muted: #6a7d95;
+  --office-panel-chip: rgba(202, 138, 4, 0.06);
+  --office-backdrop: rgba(13, 17, 23, 0.82);
+  --office-panel-shadow: 0 18px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(202, 138, 4, 0.06);
+  --office-accent: #eab308;
+  --office-accent-soft: rgba(234, 179, 8, 0.1);
+  --office-accent-border: rgba(234, 179, 8, 0.2);
+  --office-camera-active: rgba(202, 138, 4, 0.16);
+  --office-camera-active-border: rgba(202, 138, 4, 0.28);
+}
+
+[data-style="business"][data-theme="light"] {
+  /* Light mode: clean whites with navy/steel blue accent */
+  --bg: #f4f6f9;
+  --background: #f4f6f9;
+  --foreground: #1a2030;
+  --surface: #edf0f5;
+  --surface-elevated: #e4e8f0;
+  --surface-hover: #dce0e8;
+  --card: #edf0f5;
+  --card-elevated: #e4e8f0;
+  --border: #cdd3de;
+  --border-strong: #b0b8c5;
+  --accent: #1d4ed8;
+  --accent-soft: rgba(29, 78, 216, 0.08);
+  --accent-hover: #2563eb;
+  --text-primary: #1a2030;
+  --text-secondary: #4a5568;
+  --text-muted: #8899aa;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.06);
+  --settings-panel-bg: rgba(255, 255, 255, 0.88);
+  --settings-panel-border: rgba(205, 211, 222, 0.88);
+  --settings-item-bg: rgba(237, 240, 245, 0.95);
+  --settings-item-border: rgba(205, 211, 222, 0.85);
+  --settings-icon-bg: rgba(29, 78, 216, 0.08);
+  --settings-footer-bg: rgba(255, 255, 255, 0.7);
+  --office-panel-bg: rgba(255, 255, 255, 0.76);
+  --office-panel-bg-strong: rgba(255, 255, 255, 0.9);
+  --office-panel-hover: rgba(29, 78, 216, 0.04);
+  --office-panel-active: rgba(29, 78, 216, 0.1);
+  --office-panel-border: rgba(29, 78, 216, 0.08);
+  --office-panel-divider: rgba(29, 78, 216, 0.06);
+  --office-panel-text: #1a2030;
+  --office-panel-text-secondary: #4a5568;
+  --office-panel-text-muted: #8899aa;
+  --office-panel-chip: rgba(29, 78, 216, 0.05);
+  --office-backdrop: rgba(15, 23, 42, 0.28);
+  --office-panel-shadow: 0 16px 34px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --office-accent: #1d4ed8;
+  --office-accent-soft: rgba(29, 78, 216, 0.08);
+  --office-accent-border: rgba(29, 78, 216, 0.16);
+  --office-camera-active: rgba(29, 78, 216, 0.1);
+  --office-camera-active-border: rgba(29, 78, 216, 0.18);
 }
 
 /* Glass Panel Utility */
@@ -177,6 +377,27 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-secondary);
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.office-agent-dock-status {
+  white-space: nowrap;
+}
+
+@media (max-width: 1320px) {
+  .office-agent-dock-status {
+    max-width: 3.6em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 /* Heading styles */

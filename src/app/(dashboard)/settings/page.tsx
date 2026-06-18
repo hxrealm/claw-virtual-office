@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Settings, RefreshCw, Globe, Sun, Moon } from "lucide-react";
-import { useTheme } from '@/app/ThemeProvider';
+import { Settings, RefreshCw, Globe, Sun, Moon, Monitor, Palette } from "lucide-react";
+import { useTheme, type ThemePreference } from '@/app/ThemeProvider';
 import { SystemInfo } from "@/components/SystemInfo";
 import { IntegrationStatus } from "@/components/IntegrationStatus";
 import { QuickActions } from "@/components/QuickActions";
@@ -43,7 +43,7 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
   const { t, language, toggleLanguage, locale } = useTranslation();
-  const { theme, toggleTheme } = useTheme();
+  const { preference, setPreference, officeStyle, setOfficeStyle } = useTheme();
 
   const fetchSystemData = async () => {
     try {
@@ -147,42 +147,88 @@ export default function SettingsPage() {
           className="rounded-xl p-5"
           style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}
         >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {theme === "dark" ? (
-                <Moon className="w-5 h-5" style={{ color: "var(--accent)" }} />
-              ) : (
-                <Sun className="w-5 h-5" style={{ color: "var(--accent)" }} />
-              )}
-              <div>
-                <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)", fontFamily: "var(--font-heading)" }}>
-                  {t("settings.theme")}
-                </h3>
-                <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
-                  {theme === "dark" ? t("settings.themeDark") : t("settings.themeLight")}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={toggleTheme}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-all hover:opacity-90 active:scale-95"
-              style={{
-                backgroundColor: "var(--accent)",
-                color: "white",
-              }}
-            >
-              {theme === "dark" ? (
-                <>
-                  <Sun className="w-4 h-4" />
-                  {t("settings.switchToLight")}
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4" />
-                  {t("settings.switchToDark")}
-                </>
-              )}
-            </button>
+          <div className="flex items-center gap-3 mb-4">
+            {preference === "light" ? (
+              <Sun className="w-5 h-5" style={{ color: "var(--accent)" }} />
+            ) : preference === "dark" ? (
+              <Moon className="w-5 h-5" style={{ color: "var(--accent)" }} />
+            ) : (
+              <Monitor className="w-5 h-5" style={{ color: "var(--accent)" }} />
+            )}
+            <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)", fontFamily: "var(--font-heading)" }}>
+              {t("settings.theme")}
+            </h3>
+          </div>
+
+          {/* Segmented Control */}
+          <div
+            className="flex rounded-lg p-1 gap-1"
+            style={{ backgroundColor: "var(--surface-elevated)" }}
+          >
+            {([
+              ["light", Sun, t("settings.themeLight")],
+              ["system", Monitor, t("settings.themeSystem")],
+              ["dark", Moon, t("settings.themeDark")],
+            ] as const).map(([key, Icon, label]) => {
+              const isActive = preference === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => setPreference(key as ThemePreference)}
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-md text-sm font-medium transition-all"
+                  style={{
+                    backgroundColor: isActive ? "var(--card)" : "transparent",
+                    color: isActive ? "var(--text-primary)" : "var(--text-muted)",
+                    boxShadow: isActive ? "0 1px 2px rgba(0,0,0,0.15)" : "none",
+                  }}
+                >
+                  <Icon className="w-4 h-4" />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Office Style Picker */}
+      <div className="mb-6">
+        <div
+          className="rounded-xl p-5"
+          style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <Palette className="w-5 h-5" style={{ color: "var(--accent)" }} />
+            <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)", fontFamily: "var(--font-heading)" }}>
+              {t("settings.officeStyle")}
+            </h3>
+          </div>
+
+          <div
+            className="flex rounded-lg p-1 gap-1"
+            style={{ backgroundColor: "var(--surface-elevated)" }}
+          >
+            {([
+              ["modern", t("settings.officeStyleModern")],
+              ["trendy", t("settings.officeStyleTrendy")],
+              ["business", t("settings.officeStyleBusiness")],
+            ] as const).map(([key, label]) => {
+              const isActive = officeStyle === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => setOfficeStyle(key as "modern" | "trendy" | "business")}
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-md text-sm font-medium transition-all"
+                  style={{
+                    backgroundColor: isActive ? "var(--card)" : "transparent",
+                    color: isActive ? "var(--text-primary)" : "var(--text-muted)",
+                    boxShadow: isActive ? "0 1px 2px rgba(0,0,0,0.15)" : "none",
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

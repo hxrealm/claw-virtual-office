@@ -71,12 +71,15 @@ function TreeNode({
         className="w-full flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1.5 md:py-2 text-xs md:text-sm rounded-lg transition-colors"
         style={{
           paddingLeft: `${8 + depth * 12}px`,
-          backgroundColor: isSelected ? "var(--accent)" : "transparent",
+          minWidth: 0,
+          maxWidth: "100%",
+          backgroundColor: isSelected ? "color-mix(in srgb, var(--accent) 16%, transparent)" : "transparent",
           color: isSelected ? "var(--text-primary)" : "var(--text-secondary)",
+          boxShadow: isSelected ? "inset 0 0 0 1px color-mix(in srgb, var(--accent) 46%, transparent)" : "none",
         }}
         onMouseEnter={(e) => {
           if (!isSelected) {
-            e.currentTarget.style.backgroundColor = "var(--border)";
+            e.currentTarget.style.backgroundColor = "var(--card-elevated)";
             e.currentTarget.style.color = "var(--text-primary)";
           }
         }}
@@ -103,11 +106,14 @@ function TreeNode({
             color: isFolder
               ? "#F59E0B"
               : isSelected
-              ? "var(--text-primary)"
+              ? "var(--accent)"
               : "#60A5FA",
+            flexShrink: 0,
           }}
         />
-        <span className="truncate">{node.name}</span>
+        <span className="truncate" style={{ minWidth: 0, flex: 1, textAlign: "left", fontWeight: isSelected ? 600 : 500 }}>
+          {node.name}
+        </span>
       </button>
 
       {isFolder && isExpanded && node.children && (

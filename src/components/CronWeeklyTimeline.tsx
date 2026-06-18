@@ -64,11 +64,11 @@ function getAtTime(schedule: string | Record<string, unknown>): Date | null {
   return null;
 }
 
-function formatIntervalLabel(ms: number): string {
-  if (ms >= 86400000) return `Every ${Math.round(ms / 86400000)}d`;
-  if (ms >= 3600000) return `Every ${Math.round(ms / 3600000)}h`;
-  if (ms >= 60000) return `Every ${Math.round(ms / 60000)}m`;
-  return `Every ${Math.round(ms / 1000)}s`;
+function formatIntervalLabel(ms: number, t: (key: string, params?: Record<string, string | number>) => string): string {
+  if (ms >= 86400000) return t("cron.intervalDays", { n: String(Math.round(ms / 86400000)) });
+  if (ms >= 3600000) return t("cron.intervalHours", { n: String(Math.round(ms / 3600000)) });
+  if (ms >= 60000) return t("cron.intervalMinutes", { n: String(Math.round(ms / 60000)) });
+  return t("cron.intervalSeconds", { n: String(Math.round(ms / 1000)) });
 }
 
 function getJobEmoji(agentId: string): string {
@@ -123,7 +123,7 @@ export function CronWeeklyTimeline({ jobs }: CronWeeklyTimelineProps) {
       } else if (intervalMs) {
         // Interval job: show in each day but don't enumerate every tick
         // Just mark the days it's "active"
-        const label = formatIntervalLabel(intervalMs);
+        const label = formatIntervalLabel(intervalMs, t);
         if (!intervalJobMap.has(job.id)) {
           intervalJobMap.set(job.id, { job, color, intervalLabel: label });
         }
@@ -168,7 +168,7 @@ export function CronWeeklyTimeline({ jobs }: CronWeeklyTimelineProps) {
     }
 
     return columns;
-  }, [jobs, now, sevenDaysOut]);
+  }, [jobs, now, sevenDaysOut, t]);
 
   const totalEvents = useMemo(
     () => days.reduce((sum, d) => sum + d.events.length, 0),
@@ -243,7 +243,7 @@ export function CronWeeklyTimeline({ jobs }: CronWeeklyTimelineProps) {
             alignSelf: "center",
           }}
         >
-          {totalEvents} scheduled events in the next 7 days
+          {t("cron.scheduledEventsCount", { count: String(totalEvents) })}
         </div>
       </div>
 

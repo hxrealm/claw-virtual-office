@@ -15,13 +15,16 @@ export interface AgentConfig {
   name: string;
   emoji: string;
   avatar?: string;                           // optional image URL for agent avatar
+  seatCode?: string;
   deskPosition: [number, number, number];   // desk furniture position
   seatPosition: [number, number, number];   // avatar idle position (in front of desk)
+  workPosition?: [number, number, number];  // avatar seated working position at the desk
   tablePosition: [number, number, number];  // round table standing position (working)
   restPosition?: [number, number, number];  // lounge position for sleeping
   restRotation?: number;                    // lounge rotation when sleeping
   restPose?: 'sit' | 'lie';
   faceDirection: number;                     // idle rotation.y (face toward center)
+  rotationOffset?: number;                  // per-model orientation compensation
   color: string;
   role: string;
   isMain?: boolean;
@@ -64,7 +67,6 @@ export const AGENTS: AgentConfig[] = [
     color: "#8B0000",
     role: "Supervisor",
     isMain: true,
-    scale: 1.5,
   },
   {
     id: "codev",
@@ -311,4 +313,5 @@ export interface AgentState {
   totalMessages?: number;
   lastActivity?: string;
   recentSessions?: Array<{ id: string; task: string; time: string }>;
+  vibe?: string;
 }

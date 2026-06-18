@@ -65,5 +65,9 @@ next-env.d.ts
 /design/
 /tmp/
 
+# playwright
+.playwright-cli/
+.playwright-mcp/
+
 # backup files
 *.bak

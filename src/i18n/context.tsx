@@ -22,16 +22,25 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const STORAGE_KEY = "feicontrol-language";
 
+function getInitialLanguage(): Language {
+  if (typeof window === 'undefined') return 'en';
+  try {
+    // Prefer cookie (what the server used for SSR) to avoid hydration mismatch
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)feicontrol-language=([^;]*)/);
+    if (cookieMatch && (cookieMatch[1] === 'zh' || cookieMatch[1] === 'en')) {
+      return cookieMatch[1];
+    }
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === 'zh' || stored === 'en') return stored;
+  } catch {}
+  return 'en';
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("en");
+  const [language, setLanguageState] = useState<Language>(getInitialLanguage);
   const [mounted, setMounted] = useState(false);
 
-  // Hydrate from localStorage on mount
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "zh" || stored === "en") {
-      setLanguageState(stored);
-    }
     setMounted(true);
   }, []);
 
@@ -45,12 +54,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
     localStorage.setItem(STORAGE_KEY, lang);
+    document.cookie = `feicontrol-language=${lang};path=/;max-age=31536000;SameSite=Lax`;
   }, []);
 
   const toggleLanguage = useCallback(() => {
     setLanguageState((prev) => {
       const next = prev === "en" ? "zh" : "en";
       localStorage.setItem(STORAGE_KEY, next);
+      document.cookie = `feicontrol-language=${next};path=/;max-age=31536000;SameSite=Lax`;
       return next;
     });
   }, []);

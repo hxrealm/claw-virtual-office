@@ -111,7 +111,9 @@ export function IntegrationStatus({ integrations }: IntegrationStatusProps) {
                   className="p-2 rounded-lg"
                   style={{ backgroundColor: "var(--settings-item-bg)" }}
                 >
-                  <Icon className="w-5 h-5" style={{ color: "var(--text-secondary)" }} />
+                  <div style={{ color: "var(--text-secondary)" }}>
+                    <Icon className="w-5 h-5" />
+                  </div>
                 </div>
                 <div>
                   <div className="font-medium" style={{ color: "var(--text-primary)" }}>

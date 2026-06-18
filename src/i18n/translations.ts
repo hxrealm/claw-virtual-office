@@ -38,7 +38,7 @@ const en: TranslationMap = {
   "nav.openClawAgent": "OpenClaw Agent",
 
   // ── Login ──
-  "login.title": "Mission Control",
+  "login.title": "Claw Virtual Office",
   "login.enterPassword": "Enter your password",
   "login.passwordPlaceholder": "Password",
   "login.signIn": "Sign In",
@@ -98,11 +98,19 @@ const en: TranslationMap = {
   "settings.switchToZh": "切换到中文",
   "settings.switchToEn": "Switch to English",
   "settings.theme": "Theme",
-  "settings.themeLight": "Light Mode",
-  "settings.themeDark": "Dark Mode",
+  "settings.themeLight": "Light",
+  "settings.themeDark": "Dark",
+  "settings.themeSystem": "System",
   "settings.switchToLight": "Switch to Light",
   "settings.switchToDark": "Switch to Dark",
-  "settings.footerLeft": "Mission Control v1.0.0",
+
+  // ── Office Style ──
+  "settings.officeStyle": "3D Office Style",
+  "settings.officeStyleModern": "Modern Warm",
+  "settings.officeStyleTrendy": "Trendy",
+  "settings.officeStyleBusiness": "Business",
+
+  "settings.footerLeft": "Claw Virtual Office v1.0.0",
   "settings.footerRight": "OpenClaw Agent Dashboard",
 
   // ── System Info ──
@@ -271,7 +279,12 @@ const en: TranslationMap = {
   "globalSearch.placeholder": "Search anything...",
   "globalSearch.searching": "Searching...",
   "globalSearch.noResults": "No results found",
+  "globalSearch.noResultsFor": "No results found for: \"{query}\"",
   "globalSearch.startTyping": "Start typing to search",
+  "globalSearch.searchPlaceholder": "Search activities, jobs, and documents...",
+  "globalSearch.typeMemory": "memory",
+  "globalSearch.typeActivity": "activity",
+  "globalSearch.typeTask": "task",
 
   // ── Notification Dropdown ──
   "notifications.title": "Notifications",
@@ -431,6 +444,11 @@ const en: TranslationMap = {
   "cron.delete": "Delete",
   "cron.today": "Today",
   "cron.noActiveJobs": "No active jobs to display",
+  "cron.intervalDays": "Every {n}d",
+  "cron.intervalHours": "Every {n}h",
+  "cron.intervalMinutes": "Every {n}m",
+  "cron.intervalSeconds": "Every {n}s",
+  "cron.scheduledEventsCount": "{count} scheduled events in the next 7 days",
 
   // ── Git ──
   "git.noRepos": "No Git repositories found in workspace",
@@ -548,16 +566,37 @@ const en: TranslationMap = {
   "workflows.triggerDemand": "On-demand",
 
   // ── Sidebar ──
-  "sidebar.brandName": "Mission Control",
+  "sidebar.brandName": "Claw Virtual Office",
 
   // ── Office ──
   "office.loading": "3D Office is loading...",
   "office.loadingFailed": "3D Office failed to load, retrying automatically ({retryCount}/{maxRetries})...",
   "office.timedOut": "3D Office timed out after automatic retries.",
   "office.reload": "Reload 3D Office",
+  "office.expand": "Expand",
+  "office.collapse": "Collapse",
+  "office.cameraPresets": "Camera Presets",
+  "office.cameraJump": "Quick Jump",
+  "office.enterFullscreen": "Enter fullscreen",
+  "office.exitFullscreen": "Exit fullscreen",
   "office.agents": "Agents",
   "office.liveActivity": "Live Activity",
   "office.noActivity": "No activity yet",
+
+  // ── Camera Perspectives ──
+  "perspective.overview": "Overview",
+  "perspective.entrance": "Entrance",
+  "perspective.overview45": "45° Overview",
+  "perspective.corridor": "Corridor",
+  "perspective.mainOffice": "Main Office",
+  "perspective.commandScreen": "Command Screen",
+  "perspective.meetingRoom": "Meeting Room",
+  "perspective.outsourcing": "Outsourcing",
+  "perspective.fitness": "Fitness",
+  "perspective.lounge": "Lounge",
+  "perspective.birdsEye": "Bird's Eye",
+  "perspective.workspace": "Workspace",
+  "perspective.zones": "Zones",
   "office.entries": "{count} entries",
   "office.close": "Close",
 
@@ -671,7 +710,7 @@ const zh: TranslationMap = {
   "nav.openClawAgent": "OpenClaw Agent",
 
   // ── Login ──
-  "login.title": "Mission Control",
+  "login.title": "龙虾作战室",
   "login.enterPassword": "请输入密码",
   "login.passwordPlaceholder": "密码",
   "login.signIn": "登录",
@@ -731,11 +770,19 @@ const zh: TranslationMap = {
   "settings.switchToZh": "切换到中文",
   "settings.switchToEn": "Switch to English",
   "settings.theme": "主题",
-  "settings.themeLight": "浅色模式",
-  "settings.themeDark": "深色模式",
+  "settings.themeLight": "浅色",
+  "settings.themeDark": "深色",
+  "settings.themeSystem": "跟随系统",
   "settings.switchToLight": "切换到浅色",
   "settings.switchToDark": "切换到深色",
-  "settings.footerLeft": "Mission Control v1.0.0",
+
+  // ── Office Style ──
+  "settings.officeStyle": "3D 办公室风格",
+  "settings.officeStyleModern": "现代温馨",
+  "settings.officeStyleTrendy": "潮流",
+  "settings.officeStyleBusiness": "商务",
+
+  "settings.footerLeft": "龙虾作战室 v1.0.0",
   "settings.footerRight": "OpenClaw Agent 仪表盘",
 
   // ── System Info ──
@@ -904,7 +951,12 @@ const zh: TranslationMap = {
   "globalSearch.placeholder": "搜索任何内容...",
   "globalSearch.searching": "搜索中...",
   "globalSearch.noResults": "未找到结果",
+  "globalSearch.noResultsFor": "未找到 \"{query}\" 的相关结果",
   "globalSearch.startTyping": "开始输入以搜索",
+  "globalSearch.searchPlaceholder": "搜索活动、任务和文档...",
+  "globalSearch.typeMemory": "记忆",
+  "globalSearch.typeActivity": "活动",
+  "globalSearch.typeTask": "任务",
 
   // ── Notification Dropdown ──
   "notifications.title": "通知",
@@ -1064,6 +1116,11 @@ const zh: TranslationMap = {
   "cron.delete": "删除",
   "cron.today": "今天",
   "cron.noActiveJobs": "暂无活跃任务",
+  "cron.intervalDays": "每 {n} 天",
+  "cron.intervalHours": "每 {n} 小时",
+  "cron.intervalMinutes": "每 {n} 分钟",
+  "cron.intervalSeconds": "每 {n} 秒",
+  "cron.scheduledEventsCount": "未来 7 天共 {count} 个调度事件",
 
   // ── Git ──
   "git.noRepos": "在工作空间中未找到 Git 仓库",
@@ -1181,16 +1238,37 @@ const zh: TranslationMap = {
   "workflows.triggerDemand": "按需",
 
   // ── Sidebar ──
-  "sidebar.brandName": "Mission Control",
+  "sidebar.brandName": "龙虾作战室",
 
   // ── Office ──
   "office.loading": "3D 办公室加载中...",
   "office.loadingFailed": "3D 办公室加载失败，自动重试中（{retryCount}/{maxRetries}）...",
   "office.timedOut": "3D 办公室自动重试后加载超时。",
   "office.reload": "重新加载 3D 办公室",
-  "office.agents": "Agent",
+  "office.expand": "展开",
+  "office.collapse": "收起",
+  "office.cameraPresets": "视角切换",
+  "office.cameraJump": "快速跳转",
+  "office.enterFullscreen": "进入全屏",
+  "office.exitFullscreen": "退出全屏",
+  "office.agents": "智能体",
   "office.liveActivity": "实时动态",
   "office.noActivity": "暂无动态",
+
+  // ── Camera Perspectives ──
+  "perspective.overview": "全景总览",
+  "perspective.entrance": "入口视角",
+  "perspective.overview45": "45度俯瞰",
+  "perspective.corridor": "走廊全景",
+  "perspective.mainOffice": "主办公区",
+  "perspective.commandScreen": "指挥大屏",
+  "perspective.meetingRoom": "会议室",
+  "perspective.outsourcing": "外包办公区",
+  "perspective.fitness": "健身区",
+  "perspective.lounge": "休息茶歇",
+  "perspective.birdsEye": "鸟瞰视图",
+  "perspective.workspace": "办公核心",
+  "perspective.zones": "功能分区",
   "office.entries": "{count} 条记录",
   "office.close": "关闭",
 

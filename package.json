@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev-server.cjs",
-    "dev:turbo": "next dev --turbo -H 127.0.0.1",
+    "dev:turbo": "next dev --turbo -H 0.0.0.0",
     "build": "next build",
     "start:local": "next start -H 0.0.0.0",
     "start": "next start -H 0.0.0.0",

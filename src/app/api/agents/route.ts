@@ -27,6 +27,8 @@ interface Agent {
   status: "online" | "offline";
   lastActivity?: string;
   activeSessions: number;
+  avatar?: string;
+  vibe?: string;
 }
 
 // Fallback config used when an agent doesn't define its own ui config in openclaw.json.
@@ -77,23 +79,48 @@ const DEFAULT_AGENT_CONFIG: Record<string, { emoji: string; color: string; name?
   },
 };
 
+/** Parse IDENTITY.md from a workspace directory */
+function parseIdentityMd(workspacePath: string): { name?: string; emoji?: string; avatar?: string; vibe?: string } {
+  try {
+    const content = readFileSync(join(workspacePath, "IDENTITY.md"), "utf-8");
+    const result: { name?: string; emoji?: string; avatar?: string; vibe?: string } = {};
+    for (const line of content.split("\n")) {
+      const nameMatch = line.match(/^-\s*(?:\*\*)?Name:(?:\*\*)?\s*(.+)/);
+      const emojiMatch = line.match(/^-\s*(?:\*\*)?Emoji:(?:\*\*)?\s*(.+)/);
+      const avatarMatch = line.match(/^-\s*(?:\*\*)?Avatar:(?:\*\*)?\s*(.+)/);
+      const vibeMatch = line.match(/^-\s*(?:\*\*)?Vibe:(?:\*\*)?\s*(.+)/);
+      if (nameMatch) result.name = nameMatch[1].trim();
+      if (emojiMatch) result.emoji = emojiMatch[1].trim();
+      if (avatarMatch) result.avatar = avatarMatch[1].trim();
+      if (vibeMatch) result.vibe = vibeMatch[1].trim();
+    }
+    return result;
+  } catch { return {}; }
+}
+
 /**
- * Get agent display info (emoji, color, name) from openclaw.json or defaults
+ * Get agent display info (emoji, color, name) from IDENTITY.md > openclaw.json > defaults
  */
-function getAgentDisplayInfo(agentId: string, agentConfig: any): { emoji: string; color: string; name: string; role: string } {
-  // First try to get from agent's own config in openclaw.json
+function getAgentDisplayInfo(agentId: string, agentConfig: any): { emoji: string; color: string; name: string; role: string; avatar?: string; vibe?: string } {
+  // 1. Try IDENTITY.md (highest priority)
+  const workspacePath = agentConfig?.workspace || join(OPENCLAW_DIR, agentId === 'main' ? 'workspace' : `workspace-${agentId}`);
+  const identity = parseIdentityMd(workspacePath);
+
+  // 2. Then openclaw.json config
   const configEmoji = agentConfig?.ui?.emoji;
   const configColor = agentConfig?.ui?.color;
   const configName = agentConfig?.name;
 
-  // Then try defaults
+  // 3. Then defaults
   const defaults = DEFAULT_AGENT_CONFIG[agentId];
 
   return {
-    emoji: configEmoji || defaults?.emoji || "🤖",
+    emoji: identity.emoji || configEmoji || defaults?.emoji || "🤖",
     color: configColor || defaults?.color || "#666666",
-    name: configName || defaults?.name || agentId,
+    name: identity.name || configName || defaults?.name || agentId,
     role: defaults?.role || "",
+    avatar: identity.avatar || agentConfig?.ui?.avatar || identity.emoji || undefined,
+    vibe: identity.vibe || undefined,
   };
 }
 
@@ -176,6 +203,8 @@ export async function GET() {
         emoji: agentInfo.emoji,
         color: agentInfo.color,
         role: agentInfo.role,
+        avatar: agentInfo.avatar,
+        vibe: agentInfo.vibe,
         model:
           (typeof agent.model === 'string' ? agent.model : agent.model?.primary) ||
           (typeof config.agents.defaults.model === 'string' ? config.agents.defaults.model : config.agents.defaults.model?.primary) ||

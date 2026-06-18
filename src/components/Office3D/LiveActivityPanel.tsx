@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslation } from "@/i18n/context";
 
 interface LiveEvent {
@@ -44,44 +45,63 @@ export default function LiveActivityPanel() {
   }, []);
 
   useEffect(() => {
-    fetchActivity();
+    const initialFetch = setTimeout(() => {
+      void fetchActivity();
+    }, 0);
     const interval = setInterval(fetchActivity, 5000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initialFetch);
+      clearInterval(interval);
+    };
   }, [fetchActivity]);
 
   return (
-    <div className="absolute top-4 right-4 z-10 w-60">
+    <div className="w-[332px]">
       {/* Header */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="w-full rounded-t-xl border px-4 py-2 flex items-center justify-between transition-colors"
+        className="w-full rounded-[20px] border px-4 py-3 flex items-center justify-between transition-colors"
         style={{
           backgroundColor: 'var(--office-panel-bg-strong)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03))',
+          backdropFilter: 'blur(28px) saturate(1.08)',
+          WebkitBackdropFilter: 'blur(28px) saturate(1.08)',
           borderColor: 'var(--office-panel-border)',
           color: 'var(--office-panel-text)',
+          boxShadow: 'var(--office-panel-shadow)',
         }}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <div className="w-2 h-2 bg-green-500 rounded-full" />
-          <span className="text-sm font-bold">{t("office.liveActivity")}</span>
-          <span className="ml-auto text-xs" style={{ color: 'var(--office-panel-text-muted)' }}>
+          <span className="text-sm font-semibold">{t("office.liveActivity")}</span>
+          <span className="text-xs font-medium" style={{ color: 'var(--office-panel-text-muted)' }}>
             {t("office.entries", { count: String(events.length) })}
           </span>
         </div>
-        <span className="text-xs" style={{ color: 'var(--office-panel-text-muted)' }}>{collapsed ? '▼' : '▲'}</span>
+        <span
+          className="ml-3 inline-flex h-8 w-8 items-center justify-center rounded-full border shrink-0"
+          style={{
+            color: 'var(--office-panel-text-muted)',
+            borderColor: 'var(--office-panel-divider)',
+            backgroundColor: 'var(--office-panel-chip)',
+          }}
+          aria-hidden="true"
+        >
+          {collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+        </span>
       </button>
 
       {/* Event list */}
       {!collapsed && (
         <div
-          className="rounded-b-xl border border-t-0 max-h-[50vh] overflow-y-auto"
+          className="mt-3 rounded-[20px] border max-h-[50vh] overflow-y-auto"
           style={{
-            backgroundColor: 'var(--office-panel-bg)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
+            backgroundColor: 'var(--office-panel-bg-strong)',
+            backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))',
+            backdropFilter: 'blur(28px) saturate(1.06)',
+            WebkitBackdropFilter: 'blur(28px) saturate(1.06)',
             borderColor: 'var(--office-panel-border)',
+            boxShadow: 'var(--office-panel-shadow)',
           }}
         >
           {events.length === 0 ? (
@@ -93,7 +113,7 @@ export default function LiveActivityPanel() {
               {events.map((event, i) => (
                 <div
                   key={event.id + '-' + i}
-                  className="px-3 py-2 transition-colors"
+                  className="px-4 py-3 transition-colors"
                   style={{
                     borderTop: i === 0 ? 'none' : '1px solid var(--office-panel-divider)',
                   }}

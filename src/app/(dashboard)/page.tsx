@@ -314,7 +314,11 @@ export default function DashboardPage() {
                     border: `1px solid ${dot.border}`,
                   }}
                 >
-                  <span className="text-xl">{agent.emoji}</span>
+                  {agent.emoji?.startsWith("http") ? (
+                    <img src={agent.emoji} alt="" className="w-6 h-6 rounded-full object-cover" />
+                  ) : (
+                    <span className="text-xl">{agent.emoji || "🤖"}</span>
+                  )}
                   <div className="min-w-0 flex-1">
                     <div className="text-xs sm:text-xs font-bold truncate" style={{ color: "var(--text-primary)" }}>{tAgentName(agent.id, agent.name)}</div>
                     <div className="text-[11px] sm:text-[10px] truncate" style={{ color: dot.textColor }}>

@@ -60,6 +60,8 @@ export default function AgentListPanel({ agents, agentStates, selectedAgent, onS
           const status = state?.status || 'idle';
           const isSelected = selectedAgent === agent.id;
 
+          const displayName = tName(agent.id, agent.name.replace(agent.emoji + ' ', ''));
+
           return (
             <button
               key={agent.id}
@@ -74,13 +76,14 @@ export default function AgentListPanel({ agents, agentStates, selectedAgent, onS
               onMouseLeave={(e) => {
                 if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent';
               }}
+              title={displayName}
             >
               {/* Avatar */}
               <AgentAvatarIcon agent={agent} size="sm" />
 
               {/* Name */}
               <span className="text-xs truncate flex-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>
-                {tName(agent.id, agent.name.replace(agent.emoji + ' ', ''))}
+                {displayName}
               </span>
 
               {/* Status dot (right side) */}

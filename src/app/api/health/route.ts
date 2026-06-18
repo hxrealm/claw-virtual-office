@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
   const publicUrl = process.env.MISSION_CONTROL_PUBLIC_URL || process.env.NEXT_PUBLIC_BASE_URL;
 
   const checks: ServiceCheck[] = [
-    { name: 'Mission Control', status: 'up', details: `running (pid ${process.pid})` },
+    { name: 'Claw Virtual Office', status: 'up', details: `running (pid ${process.pid})` },
   ];
 
   const [gatewayCheck, clawteamCheck, anthropicCheck, publicCheck] = await Promise.all([
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
 
   if (publicUrl && publicCheck) {
     checks.push({
-      name: 'Mission Control Public URL',
+      name: 'Claw Virtual Office Public URL',
       status: publicCheck.status,
       latency: publicCheck.latency,
     });
@@ -107,7 +107,7 @@ export async function GET(request: NextRequest) {
   const detailedChecks = checks.map((c) => {
     if (c.name === 'OpenClaw Gateway') return { ...c, url: gatewayUrl, details: `port ${gatewayPort}` };
     if (c.name === 'Agent Board API') return { ...c, url: `${clawteamUrl}/api/overview` };
-    if (c.name === 'Mission Control Public URL' && publicUrl) return { ...c, url: publicUrl };
+    if (c.name === 'Claw Virtual Office Public URL' && publicUrl) return { ...c, url: publicUrl };
     if (c.name === 'Anthropic API') return { ...c, url: 'https://api.anthropic.com' };
     return c;
   });

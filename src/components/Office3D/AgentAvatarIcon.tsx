@@ -9,9 +9,9 @@ interface AgentAvatarIconProps {
 }
 
 const sizeClasses = {
-  sm: 'w-5 h-5 text-sm',
-  md: 'w-8 h-8 text-xl',
-  lg: 'w-10 h-10 text-4xl',
+  sm: 'w-6 h-6 text-sm',
+  md: 'w-9 h-9 text-xl',
+  lg: 'w-11 h-11 text-4xl',
 };
 
 /**
@@ -27,11 +27,17 @@ export default function AgentAvatarIcon({ agent, size = 'md' }: AgentAvatarIconP
       <img
         src={agent.avatar}
         alt={agent.name}
-        className={`${cls} rounded-full object-cover ring-2 ring-white/20`}
+        className={`${cls} rounded-full object-cover ring-1 ring-white/20 shadow-[0_6px_18px_rgba(0,0,0,0.22)]`}
         onError={() => setImgError(true)}
       />
     );
   }
 
-  return <span className={`${cls} flex items-center justify-center`}>{agent.emoji}</span>;
+  return (
+    <span
+      className={`${cls} flex items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15 shadow-[0_6px_18px_rgba(0,0,0,0.18)]`}
+    >
+      {agent.emoji}
+    </span>
+  );
 }

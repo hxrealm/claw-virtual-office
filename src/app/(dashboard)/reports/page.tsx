@@ -128,7 +128,7 @@ export default function ReportsPage() {
       <div className="flex-1 flex flex-col md:flex-row min-h-0">
         {/* Report list */}
         <div
-          className="w-full md:w-80 lg:w-96 overflow-y-auto flex-shrink-0"
+          className="w-full md:w-80 lg:w-96 overflow-y-auto overflow-x-hidden flex-shrink-0"
           style={{
             backgroundColor: "var(--card)",
             borderRight: "1px solid var(--border)",
@@ -249,7 +249,7 @@ export default function ReportsPage() {
 
         {/* Preview panel */}
         <div
-          className="flex-1 min-w-0 min-h-0"
+          className="flex-1 min-w-0 min-h-0 overflow-x-hidden"
           style={{ backgroundColor: "var(--background)" }}
         >
           {selectedPath ? (

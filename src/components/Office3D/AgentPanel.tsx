@@ -99,7 +99,7 @@ export default function AgentPanel({ agent, state, onClose }: AgentPanelProps) {
             <AgentAvatarIcon agent={agent} size="lg" />
             {tName(agent.id, agent.name)}
           </h2>
-          <p className="text-sm mt-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{tRole(agent.id, agent.role)}</p>
+          <p className="text-sm mt-1" style={{ color: 'var(--office-panel-text-secondary, #9CA3AF)' }}>{state?.vibe || tRole(agent.id, agent.role)}</p>
         </div>
         <button
           onClick={onClose}
